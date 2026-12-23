@@ -200,15 +200,50 @@ function limpiarFormulario(){
 }
 function abrirTab(id){
  document.querySelector(`[data-tab="${id}"]`).click();
+}async function comprimirFotoCamara(file){
+ return new Promise((resolve,reject)=>{
+  const lector=new FileReader();
+  lector.onload=()=>{
+   const imagen=new Image();
+   imagen.onload=()=>{
+    const max=1600;
+    const escala=Math.min(1,max/Math.max(imagen.width,imagen.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.round(imagen.width*escala);
+    canvas.height=Math.round(imagen.height*escala);
+    const ctx=canvas.getContext("2d");
+    ctx.drawImage(imagen,0,0,canvas.width,canvas.height);
+    canvas.toBlob(blob=>{
+     if(blob)resolve(blob);
+     else reject(new Error("No se pudo comprimir la foto"));
+    },"image/jpeg",0.82);
+   };
+   imagen.onerror=reject;
+   imagen.src=lector.result;
+  };
+  lector.onerror=reject;
+  lector.readAsDataURL(file);
+ });
 }
 document.getElementById("formArticulo").addEventListener("submit",async e=>{
  e.preventDefault();
  const file=document.getElementById("camara").files[0] || document.getElementById("foto").files[0];
  if(file&&file.size>10*1024*1024){alert("La fotografía supera 10 MB. Elige una más pequeña.");return;}
  let foto="";
- if(file){
+ if(document.getElementById("camara").files[0] === file){
+  const comprimida=await comprimirFotoCamara(file);
   foto=await new Promise((resolve,reject)=>{
-   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=reject;
+    r.readAsDataURL(comprimida);
+  });
+}else{
+  foto=await new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result);
+    r.onerror=reject;
+    r.readAsDataURL(file);
   });
  }
  const id=document.getElementById("editId").value;
