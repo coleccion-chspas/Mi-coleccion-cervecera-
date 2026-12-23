@@ -70,6 +70,15 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
 <option value="Chapa">Chapas</option>
 <option value="Posavasos">Posavasos</option>
 </select>
+
+<select id="filtroPais">
+<option value="">Todos los países</option>
+</select>
+
+<select id="filtroMarca">
+<option value="">Todas las marcas</option>
+</select>
+
 <div id="lista"></div>
 </div>
 </section>
@@ -167,12 +176,36 @@ function actualizar(){
  <div class="stat"><strong>${total}</strong>Unidades</div>
  <div class="stat"><strong>${intercambios.length}</strong>Intercambios</div>`;
  pintarLista();pintarIntercambios();
+}function actualizarFiltros(){
+ const pais=document.getElementById("filtroPais");
+ const marca=document.getElementById("filtroMarca");
+
+ const paisSeleccionado=pais.value;
+ const marcaSeleccionada=marca.value;
+
+ const paises=[...new Set(articulos.map(a=>a.pais).filter(x=>x))].sort();
+ const marcas=[...new Set(articulos.map(a=>a.marca).filter(x=>x))].sort();
+
+ pais.innerHTML='<option value="">Todos los países</option>'+
+ paises.map(x=>`<option value="${seguro(x)}">${seguro(x)}</option>`).join('');
+
+ marca.innerHTML='<option value="">Todas las marcas</option>'+
+ marcas.map(x=>`<option value="${seguro(x)}">${seguro(x)}</option>`).join('');
+
+ pais.value=paises.includes(paisSeleccionado)?paisSeleccionado:"";
+ marca.value=marcas.includes(marcaSeleccionada)?marcaSeleccionada:"";
 }
 function pintarLista(){
+ actualizarFiltros();
+
  const q=(document.getElementById("buscar").value||"").toLowerCase();
  const tipo=document.getElementById("filtroTipo").value;
+ const pais=document.getElementById("filtroPais").value;
+ const marca=document.getElementById("filtroMarca").value;
  const lista=articulos.filter(a=>
   (!tipo||a.tipo===tipo)&&
+(!pais||a.pais===pais)&&
+(!marca||a.marca===marca)&&
   [a.marca,a.pais,a.descripcion,a.ubicacion].join(" ").toLowerCase().includes(q)
  );
  const el=document.getElementById("lista");
@@ -192,7 +225,8 @@ function pintarLista(){
 }
 document.getElementById("buscar").addEventListener("input",pintarLista);
 document.getElementById("filtroTipo").addEventListener("change",pintarLista);
-function limpiarFormulario(){
+document.getElementById("filtroPais").addEventListener("change",pintarLista);
+document.getElementById("filtroMarca").addEventListener("change",pintarLista);function limpiarFormulario(){
  document.getElementById("formArticulo").reset();
  document.getElementById("editId").value="";
  document.getElementById("unidades").value=1;
