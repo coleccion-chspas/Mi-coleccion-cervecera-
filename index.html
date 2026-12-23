@@ -1,6 +1,296 @@
-Registro de chapas y posavasos.
-Fotografías, marca, país y descripción.
-Control de unidades y duplicados.
-Registro de intercambios.
-Exportación de tu colección como copia de seguridad.
-Cuando
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mi colección cervecera</title>
+<style>
+:root{--dark:#302016;--gold:#d69b35;--cream:#fff8e9;--red:#873c25}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--dark);font-family:Arial,sans-serif}
+header{background:var(--dark);color:white;text-align:center;padding:24px 12px}
+header h1{margin:0;font-size:25px}
+header p{margin:8px 0 0;font-size:14px}
+nav{display:flex;flex-wrap:wrap;background:#493020;position:sticky;top:0;z-index:2}
+nav button{flex:1;min-width:75px;border:0;background:none;color:white;padding:14px 5px;font-weight:bold}
+nav button.active{background:var(--gold);color:#24170e}
+main{max-width:850px;margin:auto;padding:16px}
+h2{color:var(--red)}
+.panel{background:white;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #00000012}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #c9b99f;border-radius:8px;font-size:16px;background:white}
+label{font-weight:bold;font-size:14px}
+button,.btn{border:0;border-radius:8px;padding:11px 14px;background:var(--gold);color:#24170e;font-weight:bold;font-size:15px;cursor:pointer;margin:4px 3px 4px 0}
+button.secondary{background:#e9dfd0}
+button.danger{background:#a83c2b;color:white}
+.item{border:1px solid #e6d9c8;border-radius:10px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:flex-start}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:8px}
+.item-info{flex:1;min-width:0}
+.item-info h3{margin:0 0 6px}
+small,.muted{color:#766b5d}
+.hidden{display:none!important}
+.stat{display:inline-block;background:#f4ead8;border-radius:9px;padding:12px;margin:4px}
+.stat strong{display:block;font-size:24px;color:var(--red)}
+footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍺 Mi colección cervecera</h1>
+<p>Chapas, posavasos y recuerdos cerveceros</p>
+</header>
+<nav>
+<button class="active" data-tab="inicio">Inicio</button>
+<button data-tab="coleccion">Colección</button>
+<button data-tab="anadir">Añadir</button>
+<button data-tab="intercambios">Intercambios</button>
+</nav>
+<main>
+<section id="inicio">
+<div class="panel">
+<h2>¡Bienvenido a tu colección!</h2>
+<p>Organiza tus chapas y posavasos, guarda fotografías, controla duplicados y registra tus intercambios.</p>
+<div id="estadisticas"></div>
+</div>
+<div class="panel">
+<h2>💾 Copia de seguridad</h2>
+<p>Guarda una copia de tu colección o recupera una copia anterior.</p>
+<button onclick="exportar()">Exportar copia</button>
+<label class="btn" for="archivoImportar">Importar copia</label>
+<input id="archivoImportar" type="file" accept=".json,application/json">
+<p class="muted">Los datos se guardan en este navegador y dispositivo. Exporta copias periódicamente para no perderlos.</p>
+</div>
+</section>
+
+<section id="coleccion" class="hidden">
+<div class="panel">
+<h2>📚 Mi colección</h2>
+<input id="buscar" placeholder="Buscar por marca, país o descripción...">
+<select id="filtroTipo">
+<option value="">Todos los artículos</option>
+<option value="Chapa">Chapas</option>
+<option value="Posavasos">Posavasos</option>
+</select>
+<div id="lista"></div>
+</div>
+</section>
+
+<section id="anadir" class="hidden">
+<div class="panel">
+<h2 id="tituloFormulario">➕ Añadir artículo</h2>
+<form id="formArticulo">
+<input type="hidden" id="editId">
+<label>Tipo de artículo</label>
+<select id="tipo" required>
+<option>Chapa</option>
+<option>Posavasos</option>
+</select>
+<label>Marca o nombre</label>
+<input id="marca" required placeholder="Ej. Estrella Galicia">
+<label>País</label>
+<input id="pais" placeholder="Ej. España">
+<label>Unidades que tienes</label>
+<input id="unidades" type="number" min="1" value="1" required>
+<label>Ubicación física</label>
+<input id="ubicacion" placeholder="Ej. Caja 1, álbum...">
+<label>Descripción o notas</label>
+<textarea id="descripcion" rows="3" placeholder="Color, año, detalles..."></textarea>
+<label>Fotografía</label>
+<input id="foto" type="file" accept="image/*">
+<p class="muted">Puedes añadir una foto de hasta 1,5 MB.</p>
+<button type="submit">Guardar artículo</button>
+<button type="button" class="secondary" onclick="limpiarFormulario()">Cancelar</button>
+</form>
+</div>
+</section>
+
+<section id="intercambios" class="hidden">
+<div class="panel">
+<h2>🔄 Registro de intercambios</h2>
+<form id="formIntercambio">
+<label>Artículo</label>
+<input id="interArticulo" required placeholder="Ej. Chapa de marca X">
+<label>Tipo</label>
+<select id="interTipo">
+<option>Entregado</option>
+<option>Recibido</option>
+</select>
+<label>Persona</label>
+<input id="interPersona" placeholder="Nombre o contacto">
+<label>Fecha</label>
+<input id="interFecha" type="date">
+<label>Notas</label>
+<textarea id="interNotas" rows="2"></textarea>
+<button type="submit">Guardar intercambio</button>
+</form>
+</div>
+<div class="panel">
+<h2>Historial</h2>
+<div id="historial"></div>
+</div>
+</section>
+</main>
+<footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer>
+
+<script>
+const KEY="miColeccionCervecera_v1";
+let articulos=[];
+let intercambios=[];
+try{
+ const guardado=JSON.parse(localStorage.getItem(KEY)||"{}");
+ articulos=Array.isArray(guardado.articulos)?guardado.articulos:[];
+ intercambios=Array.isArray(guardado.intercambios)?guardado.intercambios:[];
+}catch(e){}
+function guardar(){
+ localStorage.setItem(KEY,JSON.stringify({articulos,intercambios}));
+ actualizar();
+}
+function seguro(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+document.querySelectorAll("nav button").forEach(b=>{
+ b.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
+  document.getElementById(b.dataset.tab).classList.remove("hidden");
+  actualizar();
+ });
+});
+function actualizar(){
+ const total=articulos.reduce((s,a)=>s+Number(a.unidades||0),0);
+ document.getElementById("estadisticas").innerHTML=
+ `<div class="stat"><strong>${articulos.length}</strong>Artículos</div>
+ <div class="stat"><strong>${total}</strong>Unidades</div>
+ <div class="stat"><strong>${intercambios.length}</strong>Intercambios</div>`;
+ pintarLista();pintarIntercambios();
+}
+function pintarLista(){
+ const q=(document.getElementById("buscar").value||"").toLowerCase();
+ const tipo=document.getElementById("filtroTipo").value;
+ const lista=articulos.filter(a=>
+  (!tipo||a.tipo===tipo)&&
+  [a.marca,a.pais,a.descripcion,a.ubicacion].join(" ").toLowerCase().includes(q)
+ );
+ const el=document.getElementById("lista");
+ if(!lista.length){el.innerHTML="<p class='muted'>Todavía no hay artículos. Entra en «Añadir» para empezar.</p>";return;}
+ el.innerHTML=lista.map(a=>`
+ <div class="item">
+ ${a.foto?`<img src="${a.foto}" alt="Fotografía">`:""}
+ <div class="item-info">
+ <h3>${seguro(a.marca)}</h3>
+ <div>${seguro(a.tipo)} · ${seguro(a.pais||"País no indicado")}</div>
+ <div>Unidades: <b>${Number(a.unidades)||1}</b></div>
+ ${a.ubicacion?`<div>📦 ${seguro(a.ubicacion)}</div>`:""}
+ ${a.descripcion?`<p>${seguro(a.descripcion)}</p>`:""}
+ <button onclick="editar('${a.id}')">Editar</button>
+ <button class="danger" onclick="borrar('${a.id}')">Borrar</button>
+ </div></div>`).join("");
+}
+document.getElementById("buscar").addEventListener("input",pintarLista);
+document.getElementById("filtroTipo").addEventListener("change",pintarLista);
+function limpiarFormulario(){
+ document.getElementById("formArticulo").reset();
+ document.getElementById("editId").value="";
+ document.getElementById("unidades").value=1;
+ document.getElementById("tituloFormulario").textContent="➕ Añadir artículo";
+}
+function abrirTab(id){
+ document.querySelector(`[data-tab="${id}"]`).click();
+}
+document.getElementById("formArticulo").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const file=document.getElementById("foto").files[0];
+ if(file&&file.size>1.5*1024*1024){alert("La fotografía supera 1,5 MB. Elige una más pequeña.");return;}
+ let foto="";
+ if(file){
+  foto=await new Promise((resolve,reject)=>{
+   const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file);
+  });
+ }
+ const id=document.getElementById("editId").value;
+ const anterior=articulos.find(a=>a.id===id);
+ const a={
+  id:id||String(Date.now())+Math.random().toString(16).slice(2),
+  tipo:document.getElementById("tipo").value,
+  marca:document.getElementById("marca").value.trim(),
+  pais:document.getElementById("pais").value.trim(),
+  unidades:Math.max(1,Number(document.getElementById("unidades").value)||1),
+  ubicacion:document.getElementById("ubicacion").value.trim(),
+  descripcion:document.getElementById("descripcion").value.trim(),
+  foto:foto||(anterior?anterior.foto:"")
+ };
+ if(anterior)articulos=articulos.map(x=>x.id===id?a:x);
+ else articulos.push(a);
+ guardar();limpiarFormulario();abrirTab("coleccion");
+});
+function editar(id){
+ const a=articulos.find(x=>x.id===id);if(!a)return;
+ document.getElementById("editId").value=a.id;
+ document.getElementById("tipo").value=a.tipo;
+ document.getElementById("marca").value=a.marca;
+ document.getElementById("pais").value=a.pais;
+ document.getElementById("unidades").value=a.unidades;
+ document.getElementById("ubicacion").value=a.ubicacion;
+ document.getElementById("descripcion").value=a.descripcion;
+ document.getElementById("foto").value="";
+ document.getElementById("tituloFormulario").textContent="✏️ Editar artículo";
+ abrirTab("anadir");
+}
+function borrar(id){
+ if(!confirm("¿Quieres borrar este artículo?"))return;
+ articulos=articulos.filter(a=>a.id!==id);guardar();
+}
+document.getElementById("formIntercambio").addEventListener("submit",e=>{
+ e.preventDefault();
+ intercambios.unshift({
+  id:String(Date.now()),
+  articulo:document.getElementById("interArticulo").value.trim(),
+  tipo:document.getElementById("interTipo").value,
+  persona:document.getElementById("interPersona").value.trim(),
+  fecha:document.getElementById("interFecha").value,
+  notas:document.getElementById("interNotas").value.trim()
+ });
+ e.target.reset();guardar();
+});
+function pintarIntercambios(){
+ const el=document.getElementById("historial");
+ if(!intercambios.length){el.innerHTML="<p class='muted'>Todavía no hay intercambios registrados.</p>";return;}
+ el.innerHTML=intercambios.map(x=>`
+ <div class="item"><div class="item-info">
+ <b>${seguro(x.tipo)}: ${seguro(x.articulo)}</b>
+ <div>${seguro(x.persona)} ${x.fecha?"· "+seguro(x.fecha):""}</div>
+ ${x.notas?`<p>${seguro(x.notas)}</p>`:""}
+ <button class="danger" onclick="borrarIntercambio('${x.id}')">Borrar</button>
+ </div></div>`).join("");
+}
+function borrarIntercambio(id){
+ if(!confirm("¿Borrar este intercambio?"))return;
+ intercambios=intercambios.filter(x=>x.id!==id);guardar();
+}
+function exportar(){
+ const blob=new Blob([JSON.stringify({articulos,intercambios},null,2)],{type:"application/json"});
+ descargar(blob,"mi-coleccion-cervecera.json");
+}
+function descargar(blob,nombre){
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=nombre;a.click();URL.revokeObjectURL(url);
+}
+document.getElementById("archivoImportar").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ const r=new FileReader();
+ r.onload=()=>{
+  try{
+   const d=JSON.parse(r.result);
+   if(!Array.isArray(d.articulos)||!Array.isArray(d.intercambios))throw Error();
+   if(!confirm("La importación sustituirá los datos actuales. ¿Continuar?"))return;
+   articulos=d.articulos;intercambios=d.intercambios;guardar();
+   alert("Copia restaurada correctamente.");
+  }catch(err){alert("El archivo no parece una copia válida de esta aplicación.");}
+  e.target.value="";
+ };
+ r.readAsText(file);
+});
+actualizar();
+</script>
+</body>
+</html>
