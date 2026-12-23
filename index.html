@@ -260,7 +260,13 @@ document.getElementById("formArticulo").addEventListener("submit",async e=>{
  };
  if(anterior)articulos=articulos.map(x=>x.id===id?a:x);
  else articulos.push(a);
- guardar();limpiarFormulario();abrirTab("coleccion");
+ guardar();
+limpiarFormulario();
+document.getElementById("buscar").value="";
+document.getElementById("filtroTipo").value="";
+pintarLista();
+abrirTab("coleccion");
+document.getElementById("lista").scrollIntoView({behavior:"smooth"});
 });
 function editar(id){
  const a=articulos.find(x=>x.id===id);if(!a)return;
