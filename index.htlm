@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mi colección cervecera</title>
+<meta name="theme-color" content="#302016">
+<title>Mi Colección Cervecera</title>
 <style>
 :root{--dark:#302016;--gold:#d69b35;--cream:#fff8e9;--red:#873c25}
 *{box-sizing:border-box}
@@ -12,140 +13,136 @@ header{background:var(--dark);color:white;text-align:center;padding:24px 12px}
 header h1{margin:0;font-size:25px}
 header p{margin:8px 0 0;font-size:14px}
 nav{display:flex;flex-wrap:wrap;background:#493020;position:sticky;top:0;z-index:2}
-nav button{flex:1;min-width:75px;border:0;background:none;color:white;padding:14px 5px;font-weight:bold}
+nav button{flex:1;min-width:75px;border:0;border-radius:0;background:none;color:white;padding:14px 5px;font-weight:bold}
 nav button.active{background:var(--gold);color:#24170e}
 main{max-width:850px;margin:auto;padding:16px}
 h2{color:var(--red)}
 .panel{background:white;border-radius:12px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #00000012}
-input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #c9b99f;border-radius:8px;font-size:16px;background:white}
-label{font-weight:bold;font-size:14px}
-button,.btn{border:0;border-radius:8px;padding:11px 14px;background:var(--gold);color:#24170e;font-weight:bold;font-size:15px;cursor:pointer;margin:4px 3px 4px 0}
+input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #c9b99f;border-radius:8px;font-size:16px;background:white;color:var(--dark)}
+label{display:block;font-weight:bold;font-size:14px;margin-top:5px}
+button,.btn{display:inline-block;border:0;border-radius:8px;padding:11px 14px;background:var(--gold);color:#24170e;font-weight:bold;font-size:15px;cursor:pointer;margin:4px 3px 4px 0}
 button.secondary{background:#e9dfd0}
 button.danger{background:#a83c2b;color:white}
 .item{border:1px solid #e6d9c8;border-radius:10px;padding:12px;margin:10px 0;display:flex;gap:12px;align-items:flex-start}
-.item img{width:88px;height:88px;object-fit:cover;border-radius:8px}
-.item-info{flex:1;min-width:0}
+.item img{width:88px;height:88px;object-fit:cover;border-radius:8px;flex-shrink:0}
+.item-info{flex:1;min-width:0;overflow-wrap:anywhere}
 .item-info h3{margin:0 0 6px}
 small,.muted{color:#766b5d}
 .hidden{display:none!important}
 .stat{display:inline-block;background:#f4ead8;border-radius:9px;padding:12px;margin:4px}
 .stat strong{display:block;font-size:24px;color:var(--red)}
 footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
+.help{font-size:13px;color:#766b5d;margin-top:-6px}
+@media(max-width:480px){main{padding:10px}.item img{width:72px;height:72px}.panel{padding:13px}}
 </style>
 </head>
 <body>
 <header>
-<h1>🍺 Mi colección cervecera</h1>
+<h1>🍺 Mi Colección Cervecera</h1>
 <p>Chapas, posavasos y recuerdos cerveceros</p>
 </header>
+
 <nav>
-<button class="active" data-tab="inicio">Inicio</button>
-<button data-tab="coleccion">Colección</button>
-<button data-tab="anadir">Añadir</button>
-<button data-tab="duplicados">Mis duplicados</button>
+<button type="button" class="active" data-tab="inicio">Inicio</button>
+<button type="button" data-tab="coleccion">Colección</button>
+<button type="button" data-tab="anadir">Añadir</button>
+<button type="button" data-tab="duplicados">Mis duplicados</button>
 </nav>
+
 <main>
 <section id="inicio">
-<div class="panel">
-<h2>¡Bienvenido a tu colección!</h2>
-<p>Organiza tus chapas y posavasos, guarda fotografías, controla duplicados y registra tus intercambios.</p>
-<div id="estadisticas"></div>
-</div>
-<div class="panel">
-<h2>💾 Copia de seguridad</h2>
-<p>Guarda una copia de tu colección o recupera una copia anterior.</p>
-<button onclick="exportar()">Exportar copia</button>
-<label class="btn" for="archivoImportar">Importar copia</label>
-<input id="archivoImportar" type="file" accept=".json,application/json">
-<p class="muted">Los datos se guardan en este navegador y dispositivo. Exporta copias periódicamente para no perderlos.</p>
-</div>
+ <div class="panel">
+  <h2>¡Bienvenido a tu colección!</h2>
+  <p>Organiza tus chapas y posavasos, guarda fotografías y controla tus duplicados.</p>
+  <div id="estadisticas"></div>
+ </div>
+ <div class="panel">
+  <h2>💾 Copia de seguridad</h2>
+  <p>Guarda una copia de tu colección o recupera una copia anterior.</p>
+  <button type="button" id="btnExportar">Exportar copia</button>
+  <label class="btn" for="archivoImportar">Importar copia</label>
+  <input id="archivoImportar" type="file" accept=".json,application/json">
+  <p class="muted">Los datos se guardan en este navegador y dispositivo. Exporta copias periódicamente para no perderlos.</p>
+ </div>
 </section>
 
 <section id="coleccion" class="hidden">
-<div class="panel">
-<h2>📚 Mi colección</h2>
-<input id="buscar" placeholder="Buscar por marca, país o descripción...">
-<select id="filtroTipo">
-<option value="">Todos los artículos</option>
-<option value="Chapa">Chapas</option>
-<option value="Posavasos">Posavasos</option>
-</select>
-
-<select id="filtroPais">
-<option value="">Todos los países</option>
-</select>
-
-<select id="filtroMarca">
-<option value="">Todas las marcas</option>
-</select>
-
-<div id="lista"></div>
-</div>
+ <div class="panel">
+  <h2>📚 Mi colección</h2>
+  <input id="buscar" placeholder="Buscar por referencia, marca, país o estado...">
+  <label for="filtroTipo">Tipo de artículo</label>
+  <select id="filtroTipo">
+   <option value="">Todos los artículos</option>
+   <option value="Chapa">Chapas</option>
+   <option value="Posavasos">Posavasos</option>
+  </select>
+  <label for="filtroPais">País</label>
+  <select id="filtroPais"><option value="">Todos los países</option></select>
+  <label for="filtroMarca">Marca</label>
+  <select id="filtroMarca"><option value="">Todas las marcas</option></select>
+  <div id="lista"></div>
+ </div>
 </section>
 
 <section id="anadir" class="hidden">
-<div class="panel">
-<h2 id="tituloFormulario">➕ Añadir artículo</h2>
-<form id="formArticulo">
-<input type="hidden" id="editId">
-<label>Tipo de artículo</label>
-<select id="tipo" required>
-<option>Chapa</option>
-<option>Posavasos</option>
-</select>
-<label>Marca o nombre</label>
-<input id="marca" required placeholder="Ej. Estrella Galicia">
-<label>País</label>
-<input id="pais" placeholder="Ej. España">
-<label><div id="camposPosavasos" style="display:none;">
-  <label>Forma del posavasos</label>
-  <select id="forma">
-    <option value="">Selecciona la forma</option>
-    <option>Redondo</option>
-    <option>Cuadrado</option>
-    <option>Rectangular</option>
-    <option>Ovalado</option>
-    <option>Hexagonal</option>
-    <option>Otra</option>
-  </select>
+ <div class="panel">
+  <h2 id="tituloFormulario">➕ Añadir artículo</h2>
+  <form id="formArticulo">
+   <input type="hidden" id="editId">
+   <label for="tipo">Tipo de artículo</label>
+   <select id="tipo" required>
+    <option value="Chapa">Chapa</option>
+    <option value="Posavasos">Posavasos</option>
+   </select>
+   <label for="marca">Marca o nombre</label>
+   <input id="marca" required placeholder="Ej. Estrella Galicia">
+   <label for="pais">País</label>
+   <input id="pais" placeholder="Ej. España">
 
-  <label>Diámetro (mm)</label>
-  <input id="diametro" type="number" min="0" placeholder="Solo para redondos">
+   <div id="camposPosavasos" class="hidden">
+    <label for="forma">Forma del posavasos</label>
+    <select id="forma">
+     <option value="">Selecciona la forma</option>
+     <option>Redondo</option>
+     <option>Cuadrado</option>
+     <option>Rectangular</option>
+     <option>Ovalado</option>
+     <option>Hexagonal</option>
+     <option>Otra</option>
+    </select>
+    <label for="diametro">Diámetro (mm)</label>
+    <input id="diametro" type="number" min="0" step="any" placeholder="Solo para redondos">
+    <label for="ancho">Ancho (mm)</label>
+    <input id="ancho" type="number" min="0" step="any">
+    <label for="alto">Alto (mm)</label>
+    <input id="alto" type="number" min="0" step="any">
+    <label for="grosor">Grosor (mm)</label>
+    <input id="grosor" type="number" min="0" step="any">
+    <label for="material">Material</label>
+    <select id="material">
+     <option value="">Selecciona el material</option>
+     <option>Cartón</option>
+     <option>Plástico</option>
+     <option>Corcho</option>
+     <option>Madera</option>
+     <option>Metal</option>
+     <option>Otro</option>
+    </select>
+   </div>
 
-  <label>Ancho (mm)</label>
-  <input id="ancho" type="number" min="0">
-
-  <label>Alto (mm)</label>
-  <input id="alto" type="number" min="0">
-
-  <label>Grosor (mm)</label>
-  <input id="grosor" type="number" min="0">
-
-  <label>Material</label>
-  <select id="material">
-    <option value="">Selecciona el material</option>
-    <option>Cartón</option>
-    <option>Plástico</option>
-    <option>Corcho</option>
-    <option>Madera</option>
-    <option>Metal</option>
-    <option>Otro</option>
-  </select>
-</div>Unidades que tienes</label>
-<input id="unidades" type="number" min="1" value="1" required>
-<label>Estado de conservación</label>
-<textarea id="descripcion" rows="3" placeholder="Nuevo, buen estado, desgastado, dobleces..."></textarea>
-<label>Elegir fotografía de la galería</label>
-<input id="foto" type="file" accept="image/*">
-
-<label>Hacer fotografía con la cámara</label>
-<input id="camara" type="file" accept="image/*" capture="environment">
-
-<p class="muted">Puedes añadir fotografías de hasta 10 MB.</p>
-<button type="submit">Guardar artículo</button>
-<button type="button" class="secondary" onclick="limpiarFormulario()">Cancelar</button>
-</form>
-</div>
+   <label for="unidades">Unidades que tienes</label>
+   <input id="unidades" type="number" min="1" value="1" required>
+   <label for="descripcion">Estado de conservación</label>
+   <textarea id="descripcion" rows="3" placeholder="Nuevo, buen estado, desgastado, dobleces..."></textarea>
+   <label for="foto">Elegir fotografía de la galería</label>
+   <input id="foto" type="file" accept="image/*">
+   <label for="camara">Hacer fotografía con la cámara</label>
+   <input id="camara" type="file" accept="image/*" capture="environment">
+   <p class="help">Puedes añadir fotografías de hasta 10 MB. Las fotos de galería se guardan sin comprimir; las de cámara se reducen para ocupar menos espacio.</p>
+   <button type="submit">Guardar artículo</button>
+   <button type="button" class="secondary" id="btnCancelar">Cancelar</button>
+  </form>
+ </div>
 </section>
 
 <section id="duplicados" class="hidden">
@@ -156,277 +153,427 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
  </div>
 </section>
 </main>
+
 <footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer>
 
 <script>
-const KEY="miColeccionCervecera_v1";
-let articulos=[];
-try{
- const guardado=JSON.parse(localStorage.getItem(KEY)||"{}");
- articulos=Array.isArray(guardado.articulos)?guardado.articulos:[];
- 
-}catch(e){}
- function generarReferencia(marca,tipo){
- const nombre=marca.trim().toUpperCase();
- let prefijo="";
+"use strict";
+const KEY = "miColeccionCervecera_v1";
+let articulos = [];
 
- if(nombre.includes("ESTRELLA GALICIA")) prefijo="EGA";
- else if(nombre.includes("ESTRELLA DAMM")) prefijo="EDA";
- else {
-  const letras=nombre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z]/g,"");
-  prefijo=letras.slice(0,3).padEnd(3,"X");
- }
-
- const numeros=articulos
-  .filter(a=>a.marca.trim().toUpperCase()===nombre && a.tipo===tipo && a.referencia && a.referencia.startsWith(prefijo+"-"))
-  .map(a=>Number(a.referencia.split("-")[1])||0);
-
- return prefijo+"-"+String(Math.max(0,...numeros)+1).padStart(4,"0");
+try {
+  const guardado = JSON.parse(localStorage.getItem(KEY) || "{}");
+  articulos = Array.isArray(guardado.articulos) ? guardado.articulos : [];
+} catch (e) {
+  articulos = [];
 }
-function guardar(){
- localStorage.setItem(KEY,JSON.stringify({articulos}));
- actualizar();
+
+function seguro(valor) {
+  return String(valor ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[c]);
 }
-function seguro(s){
- return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function normalizarNombre(nombre) {
+  return String(nombre || "").trim().toUpperCase();
 }
-document.querySelectorAll("nav button").forEach(b=>{
- b.addEventListener("click",()=>{
-  document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
-  document.getElementById(b.dataset.tab).classList.remove("hidden");
-  actualizar();
-  if(b.dataset.tab==="duplicados") pintarDuplicados();f(b.dataset.tab==="duplicados") pintarDuplicados();
- });
-});
-function actualizar(){
- const total=articulos.reduce((s,a)=>s+Number(a.unidades||0),0);
- const duplicados=articulos.filter(a=>Number(a.unidades)>1).length;
 
- document.getElementById("estadisticas").innerHTML=
- `<div class="stat"><strong>${articulos.length}</strong>Artículos</div>
- <div class="stat"><strong>${total}</strong>Unidades</div>
- <div class="stat"><strong>${duplicados}</strong>Artículos duplicados</div>`;
+function generarReferencia(marca, tipo) {
+  const nombre = normalizarNombre(marca);
+  let prefijo = "";
+  if (nombre.includes("ESTRELLA GALICIA")) prefijo = "EGA";
+  else if (nombre.includes("ESTRELLA DAMM")) prefijo = "EDA";
+  else {
+    const letras = nombre.normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^A-Z]/g, "");
+    prefijo = letras.slice(0, 3).padEnd(3, "X");
+  }
 
- pintarLista();
+  const numeros = articulos
+    .filter(a =>
+      normalizarNombre(a.marca) === nombre &&
+      a.tipo === tipo &&
+      a.referencia &&
+      a.referencia.startsWith(prefijo + "-")
+    )
+    .map(a => Number(String(a.referencia).split("-")[1]) || 0);
+
+  return prefijo + "-" + String(Math.max(0, ...numeros) + 1).padStart(4, "0");
 }
-function pintarLista(){
- actualizarFiltros();
 
- const q=(document.getElementById("buscar").value||"").toLowerCase();
- const tipo=document.getElementById("filtroTipo").value;
- const pais=document.getElementById("filtroPais").value;
- const marca=document.getElementById("filtroMarca").value;
-
- const lista=articulos.filter(a=>
-  (!tipo||a.tipo===tipo)&&
-  (!pais||a.pais===pais)&&
-  (!marca||a.marca===marca)&&
-  [a.referencia,a.marca,a.pais,a.descripcion,a.forma,a.material].join(" ").toLowerCase().includes(q)
- );
-
- const el=document.getElementById("lista");
-
- if(!lista.length){
-  el.innerHTML="<p class='muted'>Todavía no hay artículos. Entra en «Añadir» para empezar.</p>";
-  return;
- }
-function pintarDuplicados(){
- const el=document.getElementById("listaDuplicados");
- const repetidos=articulos.filter(a=>Number(a.unidades)>1);
-
- if(!repetidos.length){
-  el.innerHTML="<p class='muted'>Todavía no tienes artículos repetidos. Cuando tengas más de una unidad de un artículo, aparecerá aquí.</p>";
-  return;
- }
-
- el.innerHTML=repetidos.map(a=>`
-  <div class="item">
-   ${a.foto?`<img src="${a.foto}" alt="Fotografía">`:""}
-   <div class="item-info">
-    <h3>${seguro(a.marca)}</h3>
-    <div><b>Referencia: ${seguro(a.referencia||"Pendiente")}</b></div>
-    <div>${seguro(a.tipo)} · ${seguro(a.pais||"País no indicado")}</div>
-    <div>Unidades que tienes: <b>${Number(a.unidades)||1}</b></div>
-    <div>Duplicados: <b>${Math.max(0,(Number(a.unidades)||1)-1)}</b></div>
-    <button onclick="editar('${a.id}')">Editar</button>
-   </div>
-  </div>
- `).join("");
-                              }
- el.innerHTML=lista.map(a=>`
- <div class="item">
- ${a.foto?`<img src="${a.foto}" alt="Fotografía">`:""}
- <div class="item-info">
- <h3>${seguro(a.marca)}</h3>
- <div><b>Referencia: ${seguro(a.referencia||"Pendiente")}</b></div>
- <div>${seguro(a.tipo)} · ${seguro(a.pais||"País no indicado")}</div>
- ${a.tipo==="Posavasos"?`
- <div>Forma: ${seguro(a.forma||"No indicada")}</div>
- <div>Medidas: ${a.diametro?`Diámetro ${seguro(a.diametro)} mm · `:""}${a.ancho?`Ancho ${seguro(a.ancho)} mm · `:""}${a.alto?`Alto ${seguro(a.alto)} mm · `:""}${a.grosor?`Grosor ${seguro(a.grosor)} mm`:""}</div>
- <div>Material: ${seguro(a.material||"No indicado")}</div>
- `:""}
- <div>Unidades: <b>${Number(a.unidades)||1}</b></div>
- ${a.descripcion?`<p>Estado de conservación: ${seguro(a.descripcion)}</p>`:""}
- <button onclick="editar('${a.id}')">Editar</button>
- <button class="danger" onclick="borrar('${a.id}')">Borrar</button>
- </div></div>`).join("");
+function guardar() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({articulos}));
+    actualizar();
+    return true;
+  } catch (e) {
+    alert("No se han podido guardar los cambios. Puede que el almacenamiento del navegador esté lleno, especialmente por las fotografías. Prueba con una imagen más pequeña.");
+    return false;
+  }
 }
-document.getElementById("buscar").addEventListener("input",pintarLista);
-document.getElementById("filtroTipo").addEventListener("change",pintarLista);
-document.getElementById("filtroPais").addEventListener("change",pintarLista);
-document.getElementById("filtroMarca").addEventListener("change",pintarLista);
-function limpiarFormulario(){
- document.getElementById("formArticulo").reset();
- document.getElementById("editId").value="";
- document.getElementById("unidades").value=1;
- document.getElementById("tituloFormulario").textContent="➕ Añadir artículo";
- mostrarCamposPosavasos();
-}
-function abrirTab(id){
- document.querySelector(`[data-tab="${id}"]`).click();
-}async function comprimirFotoCamara(file){
- return new Promise((resolve,reject)=>{
-  const lector=new FileReader();
-  lector.onload=()=>{
-   const imagen=new Image();
-   imagen.onload=()=>{
-    const max=1600;
-    const escala=Math.min(1,max/Math.max(imagen.width,imagen.height));
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.round(imagen.width*escala);
-    canvas.height=Math.round(imagen.height*escala);
-    const ctx=canvas.getContext("2d");
-    ctx.drawImage(imagen,0,0,canvas.width,canvas.height);
-    canvas.toBlob(blob=>{
-     if(blob)resolve(blob);
-     else reject(new Error("No se pudo comprimir la foto"));
-    },"image/jpeg",0.82);
-   };
-   imagen.onerror=reject;
-   imagen.src=lector.result;
-  };
-  lector.onerror=reject;
-  lector.readAsDataURL(file);
- });
-}
-document.getElementById("formArticulo").addEventListener("submit",async e=>{
- e.preventDefault();
- const file=document.getElementById("camara").files[0] || document.getElementById("foto").files[0];
- if(file&&file.size>10*1024*1024){alert("La fotografía supera 10 MB. Elige una más pequeña.");return;}
- let foto="";
- if(document.getElementById("camara").files[0] === file){
-  const comprimida=await comprimirFotoCamara(file);
-  foto=await new Promise((resolve,reject)=>{
-    const r=new FileReader();
-    r.onload=()=>resolve(r.result);
-    r.onerror=reject;
-    r.readAsDataURL(comprimida);
+
+function abrirTab(id) {
+  document.querySelectorAll("nav button").forEach(b => {
+    const activo = b.dataset.tab === id;
+    b.classList.toggle("active", activo);
   });
-}else{
-  foto=await new Promise((resolve,reject)=>{
-    const r=new FileReader();
-    r.onload=()=>resolve(r.result);
-    r.onerror=reject;
-    r.readAsDataURL(file);
-  });
- }
- const id=document.getElementById("editId").value;
- const anterior=articulos.find(a=>a.id===id);
-  const a={
-  id:id||String(Date.now())+Math.random().toString(16).slice(2),
-  referencia:anterior?anterior.referencia:generarReferencia(document.getElementById("marca").value,document.getElementById("tipo").value),
-  tipo:document.getElementById("tipo").value,
-  marca:document.getElementById("marca").value.trim(),
-  pais:document.getElementById("pais").value.trim(),
-  forma:document.getElementById("forma").value,
-  diametro:document.getElementById("diametro").value,
-  ancho:document.getElementById("ancho").value,
-  alto:document.getElementById("alto").value,
-  grosor:document.getElementById("grosor").value,
-  material:document.getElementById("material").value,
-  unidades:Math.max(1,Number(document.getElementById("unidades").value)||1),
-  descripcion:document.getElementById("descripcion").value.trim(),
-  foto:foto||(anterior?anterior.foto:"")
- };
- if(anterior)articulos=articulos.map(x=>x.id===id?a:x);
- else articulos.push(a);
- guardar();
- limpiarFormulario();
- document.getElementById("buscar").value="";
- document.getElementById("filtroTipo").value="";
- pintarLista();
- abrirTab("coleccion");
- document.getElementById("lista").scrollIntoView({behavior:"smooth"});
+  document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
+  const seccion = document.getElementById(id);
+  if (seccion) seccion.classList.remove("hidden");
+  if (id === "duplicados") pintarDuplicados();
+  if (id === "coleccion") pintarLista();
+  actualizarEstadisticas();
+}
+
+document.querySelectorAll("nav button").forEach(b => {
+  b.addEventListener("click", () => abrirTab(b.dataset.tab));
 });
-limpiarFormulario();
-document.getElementById("buscar").value="";
-document.getElementById("filtroTipo").value="";
-pintarLista();
-abrirTab("coleccion");
-document.getElementById("lista").scrollIntoView({behavior:"smooth"});
-});
-function editar(id){
- const a=articulos.find(x=>x.id===id);if(!a)return;
- document.getElementById("editId").value=a.id;
- document.getElementById("tipo").value=a.tipo;
- document.getElementById("marca").value=a.marca;
- document.getElementById("pais").value=a.pais;
- document.getElementById("forma").value=a.forma || "";
-document.getElementById("diametro").value=a.diametro || "";
-document.getElementById("ancho").value=a.ancho || "";
-document.getElementById("alto").value=a.alto || "";
-document.getElementById("grosor").value=a.grosor || "";
-document.getElementById("material").value=a.material || "";
-mostrarCamposPosavasos();
- document.getElementById("unidades").value=a.unidades;
- document.getElementById("descripcion").value=a.descripcion;
- document.getElementById("foto").value="";
- document.getElementById("tituloFormulario").textContent="✏️ Editar artículo";
- abrirTab("anadir");
-}function mostrarCamposPosavasos(){
+
+function actualizarEstadisticas() {
+  const total = articulos.reduce((s, a) => s + (Number(a.unidades) || 1), 0);
+  const duplicados = articulos.filter(a => Number(a.unidades) > 1).length;
+  document.getElementById("estadisticas").innerHTML =
+    `<div class="stat"><strong>${articulos.length}</strong>Artículos</div>
+     <div class="stat"><strong>${total}</strong>Unidades</div>
+     <div class="stat"><strong>${duplicados}</strong>Artículos duplicados</div>`;
+}
+
+function actualizarFiltros() {
+  const paisSelect = document.getElementById("filtroPais");
+  const marcaSelect = document.getElementById("filtroMarca");
+  const paisActual = paisSelect.value;
+  const marcaActual = marcaSelect.value;
+
+  const paises = [...new Set(articulos.map(a => a.pais).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b, "es"));
+  const marcas = [...new Set(articulos.map(a => a.marca).filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b, "es"));
+
+  paisSelect.innerHTML = '<option value="">Todos los países</option>' +
+    paises.map(p => `<option value="${seguro(p)}">${seguro(p)}</option>`).join("");
+  marcaSelect.innerHTML = '<option value="">Todas las marcas</option>' +
+    marcas.map(m => `<option value="${seguro(m)}">${seguro(m)}</option>`).join("");
+
+  paisSelect.value = paises.includes(paisActual) ? paisActual : "";
+  marcaSelect.value = marcas.includes(marcaActual) ? marcaActual : "";
+}
+
+function pintarLista() {
+  actualizarFiltros();
+  const q = (document.getElementById("buscar").value || "").toLowerCase().trim();
+  const tipo = document.getElementById("filtroTipo").value;
+  const pais = document.getElementById("filtroPais").value;
+  const marca = document.getElementById("filtroMarca").value;
+
+  const lista = articulos.filter(a =>
+    (!tipo || a.tipo === tipo) &&
+    (!pais || a.pais === pais) &&
+    (!marca || a.marca === marca) &&
+    [a.referencia, a.marca, a.pais, a.descripcion, a.forma, a.material]
+      .join(" ").toLowerCase().includes(q)
+  );
+
+  const el = document.getElementById("lista");
+  if (!lista.length) {
+    el.innerHTML = "<p class='muted'>Todavía no hay artículos que mostrar. Entra en «Añadir» para empezar.</p>";
+    return;
+  }
+
+  el.innerHTML = lista.map(a => `
+    <div class="item">
+      ${a.foto ? `<img src="${a.foto}" alt="Fotografía de ${seguro(a.marca)}">` : ""}
+      <div class="item-info">
+        <h3>${seguro(a.marca)}</h3>
+        <div><b>Referencia: ${seguro(a.referencia || "Pendiente")}</b></div>
+        <div>${seguro(a.tipo)} · ${seguro(a.pais || "País no indicado")}</div>
+        ${a.tipo === "Posavasos" ? `
+          <div>Forma: ${seguro(a.forma || "No indicada")}</div>
+          <div>Medidas: ${
+            a.diametro ? `Diámetro ${seguro(a.diametro)} mm · ` : ""
+          }${
+            a.ancho ? `Ancho ${seguro(a.ancho)} mm · ` : ""
+          }${
+            a.alto ? `Alto ${seguro(a.alto)} mm · ` : ""
+          }${
+            a.grosor ? `Grosor ${seguro(a.grosor)} mm` : ""
+          }</div>
+          <div>Material: ${seguro(a.material || "No indicado")}</div>
+        ` : ""}
+        <div>Unidades: <b>${Number(a.unidades) || 1}</b></div>
+        ${a.descripcion ? `<p>Estado de conservación: ${seguro(a.descripcion)}</p>` : ""}
+        <button type="button" data-editar="${seguro(a.id)}">Editar</button>
+        <button type="button" class="danger" data-borrar="${seguro(a.id)}">Borrar</button>
+      </div>
+    </div>
+  `).join("");
+
+  el.querySelectorAll("[data-editar]").forEach(b =>
+    b.addEventListener("click", () => editar(b.dataset.editar))
+  );
+  el.querySelectorAll("[data-borrar]").forEach(b =>
+    b.addEventListener("click", () => borrar(b.dataset.borrar))
+  );
+}
+
+function pintarDuplicados() {
+  const el = document.getElementById("listaDuplicados");
+  const repetidos = articulos.filter(a => Number(a.unidades) > 1);
+
+  if (!repetidos.length) {
+    el.innerHTML = "<p class='muted'>Todavía no tienes artículos repetidos. Cuando tengas más de una unidad de un artículo, aparecerá aquí.</p>";
+    return;
+  }
+
+  el.innerHTML = repetidos.map(a => `
+    <div class="item">
+      ${a.foto ? `<img src="${a.foto}" alt="Fotografía de ${seguro(a.marca)}">` : ""}
+      <div class="item-info">
+        <h3>${seguro(a.marca)}</h3>
+        <div><b>Referencia: ${seguro(a.referencia || "Pendiente")}</b></div>
+        <div>${seguro(a.tipo)} · ${seguro(a.pais || "País no indicado")}</div>
+        <div>Unidades que tienes: <b>${Number(a.unidades) || 1}</b></div>
+        <div>Duplicados: <b>${Math.max(0, (Number(a.unidades) || 1) - 1)}</b></div>
+        <button type="button" data-editar-duplicado="${seguro(a.id)}">Editar</button>
+      </div>
+    </div>
+  `).join("");
+
+  el.querySelectorAll("[data-editar-duplicado]").forEach(b =>
+    b.addEventListener("click", () => editar(b.dataset.editarDuplicado))
+  );
+}
+
+document.getElementById("buscar").addEventListener("input", pintarLista);
+document.getElementById("filtroTipo").addEventListener("change", pintarLista);
+document.getElementById("filtroPais").addEventListener("change", pintarLista);
+document.getElementById("filtroMarca").addEventListener("change", pintarLista);
+
+function mostrarCamposPosavasos() {
   const esPosavasos = document.getElementById("tipo").value === "Posavasos";
-  document.getElementById("camposPosavasos").style.display = esPosavasos ? "block" : "none";
+  document.getElementById("camposPosavasos").classList.toggle("hidden", !esPosavasos);
 }
-
 document.getElementById("tipo").addEventListener("change", mostrarCamposPosavasos);
-mostrarCamposPosavasos();
-function borrar(id){
- if(!confirm("¿Quieres borrar este artículo?"))return;
- articulos=articulos.filter(a=>a.id!==id);
- guardar();
- pintarLista();
- pintarDuplicados();
- actualizar();
+
+function limpiarFormulario() {
+  document.getElementById("formArticulo").reset();
+  document.getElementById("editId").value = "";
+  document.getElementById("unidades").value = 1;
+  document.getElementById("tituloFormulario").textContent = "➕ Añadir artículo";
+  mostrarCamposPosavasos();
 }
 
-
-
-function exportar(){
- const blob=new Blob([JSON.stringify({articulos,intercambios},null,2)],{type:"application/json"});
- descargar(blob,"mi-coleccion-cervecera.json");
-}
-function descargar(blob,nombre){
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download=nombre;a.click();URL.revokeObjectURL(url);
-}
-document.getElementById("archivoImportar").addEventListener("change",e=>{
- const file=e.target.files[0];if(!file)return;
- const r=new FileReader();
- r.onload=()=>{
-  try{
-   const d=JSON.parse(r.result);
-   if(!Array.isArray(d.articulos)||!Array.isArray(d.intercambios))throw Error();
-   if(!confirm("La importación sustituirá los datos actuales. ¿Continuar?"))return;
-   articulos=d.articulos;intercambios=d.intercambios;guardar();
-   alert("Copia restaurada correctamente.");
-  }catch(err){alert("El archivo no parece una copia válida de esta aplicación.");}
-  e.target.value="";
- };
- r.readAsText(file);
+document.getElementById("btnCancelar").addEventListener("click", () => {
+  limpiarFormulario();
+  abrirTab("coleccion");
 });
-actualizar();
+
+function editar(id) {
+  const a = articulos.find(x => x.id === id);
+  if (!a) return;
+
+  document.getElementById("editId").value = a.id;
+  document.getElementById("tipo").value = a.tipo || "Chapa";
+  document.getElementById("marca").value = a.marca || "";
+  document.getElementById("pais").value = a.pais || "";
+  document.getElementById("forma").value = a.forma || "";
+  document.getElementById("diametro").value = a.diametro || "";
+  document.getElementById("ancho").value = a.ancho || "";
+  document.getElementById("alto").value = a.alto || "";
+  document.getElementById("grosor").value = a.grosor || "";
+  document.getElementById("material").value = a.material || "";
+  document.getElementById("unidades").value = Number(a.unidades) || 1;
+  document.getElementById("descripcion").value = a.descripcion || "";
+  document.getElementById("foto").value = "";
+  document.getElementById("camara").value = "";
+  document.getElementById("tituloFormulario").textContent = "✏️ Editar artículo";
+  mostrarCamposPosavasos();
+  abrirTab("anadir");
+}
+
+function borrar(id) {
+  if (!confirm("¿Quieres borrar este artículo?")) return;
+  articulos = articulos.filter(a => a.id !== id);
+  guardar();
+  pintarLista();
+  pintarDuplicados();
+}
+
+function comprimirFotoCamara(file) {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => {
+      const imagen = new Image();
+      imagen.onload = () => {
+        const max = 1600;
+        const escala = Math.min(1, max / Math.max(imagen.width, imagen.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(imagen.width * escala));
+        canvas.height = Math.max(1, Math.round(imagen.height * escala));
+        const contexto = canvas.getContext("2d");
+        contexto.drawImage(imagen, 0, 0, canvas.width, canvas.height);
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error("No se pudo comprimir la fotografía."));
+        }, "image/jpeg", 0.82);
+      };
+      imagen.onerror = () => reject(new Error("No se pudo abrir la fotografía."));
+      imagen.src = lector.result;
+    };
+    lector.onerror = () => reject(new Error("No se pudo leer la fotografía."));
+    lector.readAsDataURL(file);
+  });
+}
+
+function leerArchivoComoDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const lector = new FileReader();
+    lector.onload = () => resolve(lector.result);
+    lector.onerror = () => reject(new Error("No se pudo leer la fotografía."));
+    lector.readAsDataURL(file);
+  });
+}
+
+document.getElementById("formArticulo").addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const camara = document.getElementById("camara").files[0];
+  const galeria = document.getElementById("foto").files[0];
+  const file = camara || galeria;
+
+  if (file && file.size > 10 * 1024 * 1024) {
+    alert("La fotografía supera 10 MB. Elige una más pequeña.");
+    return;
+  }
+
+  const boton = document.querySelector('#formArticulo button[type="submit"]');
+  boton.disabled = true;
+
+  try {
+    let foto = "";
+    if (camara) {
+      const comprimida = await comprimirFotoCamara(camara);
+      foto = await leerArchivoComoDataURL(comprimida);
+    } else if (galeria) {
+      // La fotografía elegida de la galería se guarda sin comprimir.
+      foto = await leerArchivoComoDataURL(galeria);
+    }
+
+    const id = document.getElementById("editId").value;
+    const anterior = articulos.find(a => a.id === id);
+    const tipo = document.getElementById("tipo").value;
+    const marca = document.getElementById("marca").value.trim();
+
+    if (!marca) {
+      alert("Escribe la marca o el nombre del artículo.");
+      return;
+    }
+
+    const articulo = {
+      id: id || (String(Date.now()) + Math.random().toString(16).slice(2)),
+      referencia: anterior ? anterior.referencia : generarReferencia(marca, tipo),
+      tipo,
+      marca,
+      pais: document.getElementById("pais").value.trim(),
+      forma: tipo === "Posavasos" ? document.getElementById("forma").value : "",
+      diametro: tipo === "Posavasos" ? document.getElementById("diametro").value : "",
+      ancho: tipo === "Posavasos" ? document.getElementById("ancho").value : "",
+      alto: tipo === "Posavasos" ? document.getElementById("alto").value : "",
+      grosor: tipo === "Posavasos" ? document.getElementById("grosor").value : "",
+      material: tipo === "Posavasos" ? document.getElementById("material").value : "",
+      unidades: Math.max(1, Number(document.getElementById("unidades").value) || 1),
+      descripcion: document.getElementById("descripcion").value.trim(),
+      foto: foto || (anterior ? anterior.foto || "" : "")
+    };
+
+    if (anterior) articulos = articulos.map(x => x.id === id ? articulo : x);
+    else articulos.push(articulo);
+
+    if (!guardar()) {
+      if (!anterior) articulos = articulos.filter(x => x.id !== articulo.id);
+      else articulos = articulos.map(x => x.id === id ? anterior : x);
+      return;
+    }
+
+    limpiarFormulario();
+    document.getElementById("buscar").value = "";
+    document.getElementById("filtroTipo").value = "";
+    document.getElementById("filtroPais").value = "";
+    document.getElementById("filtroMarca").value = "";
+    pintarLista();
+    abrirTab("coleccion");
+    document.getElementById("lista").scrollIntoView({behavior:"smooth", block:"start"});
+  } catch (err) {
+    alert("No se ha podido guardar la fotografía. Prueba con otra imagen.");
+  } finally {
+    boton.disabled = false;
+  }
+});
+
+function exportar() {
+  const blob = new Blob([JSON.stringify({articulos}, null, 2)], {type:"application/json"});
+  descargar(blob, "mi-coleccion-cervecera.json");
+}
+
+function descargar(blob, nombre) {
+  const url = URL.createObjectURL(blob);
+  const enlace = document.createElement("a");
+  enlace.href = url;
+  enlace.download = nombre;
+  document.body.appendChild(enlace);
+  enlace.click();
+  enlace.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+document.getElementById("btnExportar").addEventListener("click", exportar);
+
+document.getElementById("archivoImportar").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const lector = new FileReader();
+
+  lector.onload = () => {
+    try {
+      const datos = JSON.parse(lector.result);
+      if (!datos || !Array.isArray(datos.articulos)) {
+        throw new Error("Formato no válido");
+      }
+      if (!confirm("La importación sustituirá los datos actuales. ¿Continuar?")) return;
+
+      const anteriores = articulos;
+      articulos = datos.articulos.map(a => ({
+        ...a,
+        id: String(a.id || (Date.now() + Math.random())),
+        unidades: Math.max(1, Number(a.unidades) || 1),
+        referencia: a.referencia || generarReferencia(a.marca || "SIN MARCA", a.tipo || "Chapa")
+      }));
+
+      if (!guardar()) articulos = anteriores;
+      else {
+        pintarLista();
+        pintarDuplicados();
+        alert("Copia restaurada correctamente.");
+      }
+    } catch (err) {
+      alert("El archivo no parece una copia válida de esta aplicación.");
+    } finally {
+      e.target.value = "";
+    }
+  };
+
+  lector.onerror = () => {
+    alert("No se pudo leer el archivo.");
+    e.target.value = "";
+  };
+  lector.readAsText(file);
+});
+
+// Preparación inicial de la aplicación.
+mostrarCamposPosavasos();
+actualizarEstadisticas();
+pintarLista();
+pintarDuplicados();
 </script>
 </body>
 </html>
