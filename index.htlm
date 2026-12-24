@@ -42,7 +42,7 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
 <button class="active" data-tab="inicio">Inicio</button>
 <button data-tab="coleccion">Colección</button>
 <button data-tab="anadir">Añadir</button>
-<button data-tab="intercambios">Intercambios</button>
+<button data-tab="duplicados">Mis duplicados</button>
 </nav>
 <main>
 <section id="inicio">
@@ -97,7 +97,41 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
 <input id="marca" required placeholder="Ej. Estrella Galicia">
 <label>País</label>
 <input id="pais" placeholder="Ej. España">
-<label>Unidades que tienes</label>
+<label><div id="camposPosavasos" style="display:none;">
+  <label>Forma del posavasos</label>
+  <select id="forma">
+    <option value="">Selecciona la forma</option>
+    <option>Redondo</option>
+    <option>Cuadrado</option>
+    <option>Rectangular</option>
+    <option>Ovalado</option>
+    <option>Hexagonal</option>
+    <option>Otra</option>
+  </select>
+
+  <label>Diámetro (mm)</label>
+  <input id="diametro" type="number" min="0" placeholder="Solo para redondos">
+
+  <label>Ancho (mm)</label>
+  <input id="ancho" type="number" min="0">
+
+  <label>Alto (mm)</label>
+  <input id="alto" type="number" min="0">
+
+  <label>Grosor (mm)</label>
+  <input id="grosor" type="number" min="0">
+
+  <label>Material</label>
+  <select id="material">
+    <option value="">Selecciona el material</option>
+    <option>Cartón</option>
+    <option>Plástico</option>
+    <option>Corcho</option>
+    <option>Madera</option>
+    <option>Metal</option>
+    <option>Otro</option>
+  </select>
+</div>Unidades que tienes</label>
 <input id="unidades" type="number" min="1" value="1" required>
 <label>Estado de conservación</label>
 <textarea id="descripcion" rows="3" placeholder="Nuevo, buen estado, desgastado, dobleces..."></textarea>
@@ -114,30 +148,12 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
 </div>
 </section>
 
-<section id="intercambios" class="hidden">
-<div class="panel">
-<h2>🔄 Registro de intercambios</h2>
-<form id="formIntercambio">
-<label>Artículo</label>
-<input id="interArticulo" required placeholder="Ej. Chapa de marca X">
-<label>Tipo</label>
-<select id="interTipo">
-<option>Entregado</option>
-<option>Recibido</option>
-</select>
-<label>Persona</label>
-<input id="interPersona" placeholder="Nombre o contacto">
-<label>Fecha</label>
-<input id="interFecha" type="date">
-<label>Notas</label>
-<textarea id="interNotas" rows="2"></textarea>
-<button type="submit">Guardar intercambio</button>
-</form>
-</div>
-<div class="panel">
-<h2>Historial</h2>
-<div id="historial"></div>
-</div>
+<section id="duplicados" class="hidden">
+ <div class="panel">
+  <h2>🍺 Mis duplicados</h2>
+  <p>Aquí aparecen los artículos de los que tienes más de una unidad.</p>
+  <div id="listaDuplicados"></div>
+ </div>
 </section>
 </main>
 <footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer>
@@ -145,14 +161,30 @@ footer{text-align:center;padding:20px;color:#766b5d;font-size:12px}
 <script>
 const KEY="miColeccionCervecera_v1";
 let articulos=[];
-let intercambios=[];
 try{
  const guardado=JSON.parse(localStorage.getItem(KEY)||"{}");
  articulos=Array.isArray(guardado.articulos)?guardado.articulos:[];
- intercambios=Array.isArray(guardado.intercambios)?guardado.intercambios:[];
+ 
 }catch(e){}
+ function generarReferencia(marca,tipo){
+ const nombre=marca.trim().toUpperCase();
+ let prefijo="";
+
+ if(nombre.includes("ESTRELLA GALICIA")) prefijo="EGA";
+ else if(nombre.includes("ESTRELLA DAMM")) prefijo="EDA";
+ else {
+  const letras=nombre.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^A-Z]/g,"");
+  prefijo=letras.slice(0,3).padEnd(3,"X");
+ }
+
+ const numeros=articulos
+  .filter(a=>a.marca.trim().toUpperCase()===nombre && a.tipo===tipo && a.referencia && a.referencia.startsWith(prefijo+"-"))
+  .map(a=>Number(a.referencia.split("-")[1])||0);
+
+ return prefijo+"-"+String(Math.max(0,...numeros)+1).padStart(4,"0");
+}
 function guardar(){
- localStorage.setItem(KEY,JSON.stringify({articulos,intercambios}));
+ localStorage.setItem(KEY,JSON.stringify({articulos}));
  actualizar();
 }
 function seguro(s){
@@ -165,33 +197,19 @@ document.querySelectorAll("nav button").forEach(b=>{
   document.querySelectorAll("main section").forEach(x=>x.classList.add("hidden"));
   document.getElementById(b.dataset.tab).classList.remove("hidden");
   actualizar();
+  if(b.dataset.tab==="duplicados") pintarDuplicados();f(b.dataset.tab==="duplicados") pintarDuplicados();
  });
 });
 function actualizar(){
  const total=articulos.reduce((s,a)=>s+Number(a.unidades||0),0);
+ const duplicados=articulos.filter(a=>Number(a.unidades)>1).length;
+
  document.getElementById("estadisticas").innerHTML=
  `<div class="stat"><strong>${articulos.length}</strong>Artículos</div>
  <div class="stat"><strong>${total}</strong>Unidades</div>
- <div class="stat"><strong>${intercambios.length}</strong>Intercambios</div>`;
- pintarLista();pintarIntercambios();
-}function actualizarFiltros(){
- const pais=document.getElementById("filtroPais");
- const marca=document.getElementById("filtroMarca");
+ <div class="stat"><strong>${duplicados}</strong>Artículos duplicados</div>`;
 
- const paisSeleccionado=pais.value;
- const marcaSeleccionada=marca.value;
-
- const paises=[...new Set(articulos.map(a=>a.pais).filter(x=>x))].sort();
- const marcas=[...new Set(articulos.map(a=>a.marca).filter(x=>x))].sort();
-
- pais.innerHTML='<option value="">Todos los países</option>'+
- paises.map(x=>`<option value="${seguro(x)}">${seguro(x)}</option>`).join('');
-
- marca.innerHTML='<option value="">Todas las marcas</option>'+
- marcas.map(x=>`<option value="${seguro(x)}">${seguro(x)}</option>`).join('');
-
- pais.value=paises.includes(paisSeleccionado)?paisSeleccionado:"";
- marca.value=marcas.includes(marcaSeleccionada)?marcaSeleccionada:"";
+ pintarLista();
 }
 function pintarLista(){
  actualizarFiltros();
@@ -200,23 +218,57 @@ function pintarLista(){
  const tipo=document.getElementById("filtroTipo").value;
  const pais=document.getElementById("filtroPais").value;
  const marca=document.getElementById("filtroMarca").value;
+
  const lista=articulos.filter(a=>
   (!tipo||a.tipo===tipo)&&
-(!pais||a.pais===pais)&&
-(!marca||a.marca===marca)&&
-  [a.marca,a.pais,a.descripcion,a.ubicacion].join(" ").toLowerCase().includes(q)
+  (!pais||a.pais===pais)&&
+  (!marca||a.marca===marca)&&
+  [a.referencia,a.marca,a.pais,a.descripcion,a.forma,a.material].join(" ").toLowerCase().includes(q)
  );
+
  const el=document.getElementById("lista");
- if(!lista.length){el.innerHTML="<p class='muted'>Todavía no hay artículos. Entra en «Añadir» para empezar.</p>";return;}
+
+ if(!lista.length){
+  el.innerHTML="<p class='muted'>Todavía no hay artículos. Entra en «Añadir» para empezar.</p>";
+  return;
+ }
+function pintarDuplicados(){
+ const el=document.getElementById("listaDuplicados");
+ const repetidos=articulos.filter(a=>Number(a.unidades)>1);
+
+ if(!repetidos.length){
+  el.innerHTML="<p class='muted'>Todavía no tienes artículos repetidos. Cuando tengas más de una unidad de un artículo, aparecerá aquí.</p>";
+  return;
+ }
+
+ el.innerHTML=repetidos.map(a=>`
+  <div class="item">
+   ${a.foto?`<img src="${a.foto}" alt="Fotografía">`:""}
+   <div class="item-info">
+    <h3>${seguro(a.marca)}</h3>
+    <div><b>Referencia: ${seguro(a.referencia||"Pendiente")}</b></div>
+    <div>${seguro(a.tipo)} · ${seguro(a.pais||"País no indicado")}</div>
+    <div>Unidades que tienes: <b>${Number(a.unidades)||1}</b></div>
+    <div>Duplicados: <b>${Math.max(0,(Number(a.unidades)||1)-1)}</b></div>
+    <button onclick="editar('${a.id}')">Editar</button>
+   </div>
+  </div>
+ `).join("");
+                              }
  el.innerHTML=lista.map(a=>`
  <div class="item">
  ${a.foto?`<img src="${a.foto}" alt="Fotografía">`:""}
  <div class="item-info">
  <h3>${seguro(a.marca)}</h3>
+ <div><b>Referencia: ${seguro(a.referencia||"Pendiente")}</b></div>
  <div>${seguro(a.tipo)} · ${seguro(a.pais||"País no indicado")}</div>
+ ${a.tipo==="Posavasos"?`
+ <div>Forma: ${seguro(a.forma||"No indicada")}</div>
+ <div>Medidas: ${a.diametro?`Diámetro ${seguro(a.diametro)} mm · `:""}${a.ancho?`Ancho ${seguro(a.ancho)} mm · `:""}${a.alto?`Alto ${seguro(a.alto)} mm · `:""}${a.grosor?`Grosor ${seguro(a.grosor)} mm`:""}</div>
+ <div>Material: ${seguro(a.material||"No indicado")}</div>
+ `:""}
  <div>Unidades: <b>${Number(a.unidades)||1}</b></div>
- ${a.ubicacion?`<div>📦 ${seguro(a.ubicacion)}</div>`:""}
- ${a.descripcion?`<p>${seguro(a.descripcion)}</p>`:""}
+ ${a.descripcion?`<p>Estado de conservación: ${seguro(a.descripcion)}</p>`:""}
  <button onclick="editar('${a.id}')">Editar</button>
  <button class="danger" onclick="borrar('${a.id}')">Borrar</button>
  </div></div>`).join("");
@@ -224,11 +276,13 @@ function pintarLista(){
 document.getElementById("buscar").addEventListener("input",pintarLista);
 document.getElementById("filtroTipo").addEventListener("change",pintarLista);
 document.getElementById("filtroPais").addEventListener("change",pintarLista);
-document.getElementById("filtroMarca").addEventListener("change",pintarLista);function limpiarFormulario(){
+document.getElementById("filtroMarca").addEventListener("change",pintarLista);
+function limpiarFormulario(){
  document.getElementById("formArticulo").reset();
  document.getElementById("editId").value="";
  document.getElementById("unidades").value=1;
  document.getElementById("tituloFormulario").textContent="➕ Añadir artículo";
+ mostrarCamposPosavasos();
 }
 function abrirTab(id){
  document.querySelector(`[data-tab="${id}"]`).click();
@@ -280,19 +334,32 @@ document.getElementById("formArticulo").addEventListener("submit",async e=>{
  }
  const id=document.getElementById("editId").value;
  const anterior=articulos.find(a=>a.id===id);
- const a={
+  const a={
   id:id||String(Date.now())+Math.random().toString(16).slice(2),
+  referencia:anterior?anterior.referencia:generarReferencia(document.getElementById("marca").value,document.getElementById("tipo").value),
   tipo:document.getElementById("tipo").value,
   marca:document.getElementById("marca").value.trim(),
   pais:document.getElementById("pais").value.trim(),
+  forma:document.getElementById("forma").value,
+  diametro:document.getElementById("diametro").value,
+  ancho:document.getElementById("ancho").value,
+  alto:document.getElementById("alto").value,
+  grosor:document.getElementById("grosor").value,
+  material:document.getElementById("material").value,
   unidades:Math.max(1,Number(document.getElementById("unidades").value)||1),
-  ubicacion:document.getElementById("ubicacion").value.trim(),
   descripcion:document.getElementById("descripcion").value.trim(),
   foto:foto||(anterior?anterior.foto:"")
  };
  if(anterior)articulos=articulos.map(x=>x.id===id?a:x);
  else articulos.push(a);
  guardar();
+ limpiarFormulario();
+ document.getElementById("buscar").value="";
+ document.getElementById("filtroTipo").value="";
+ pintarLista();
+ abrirTab("coleccion");
+ document.getElementById("lista").scrollIntoView({behavior:"smooth"});
+});
 limpiarFormulario();
 document.getElementById("buscar").value="";
 document.getElementById("filtroTipo").value="";
@@ -306,44 +373,36 @@ function editar(id){
  document.getElementById("tipo").value=a.tipo;
  document.getElementById("marca").value=a.marca;
  document.getElementById("pais").value=a.pais;
+ document.getElementById("forma").value=a.forma || "";
+document.getElementById("diametro").value=a.diametro || "";
+document.getElementById("ancho").value=a.ancho || "";
+document.getElementById("alto").value=a.alto || "";
+document.getElementById("grosor").value=a.grosor || "";
+document.getElementById("material").value=a.material || "";
+mostrarCamposPosavasos();
  document.getElementById("unidades").value=a.unidades;
- document.getElementById("ubicacion").value=a.ubicacion;
  document.getElementById("descripcion").value=a.descripcion;
  document.getElementById("foto").value="";
  document.getElementById("tituloFormulario").textContent="✏️ Editar artículo";
  abrirTab("anadir");
+}function mostrarCamposPosavasos(){
+  const esPosavasos = document.getElementById("tipo").value === "Posavasos";
+  document.getElementById("camposPosavasos").style.display = esPosavasos ? "block" : "none";
 }
+
+document.getElementById("tipo").addEventListener("change", mostrarCamposPosavasos);
+mostrarCamposPosavasos();
 function borrar(id){
  if(!confirm("¿Quieres borrar este artículo?"))return;
- articulos=articulos.filter(a=>a.id!==id);guardar();
+ articulos=articulos.filter(a=>a.id!==id);
+ guardar();
+ pintarLista();
+ pintarDuplicados();
+ actualizar();
 }
-document.getElementById("formIntercambio").addEventListener("submit",e=>{
- e.preventDefault();
- intercambios.unshift({
-  id:String(Date.now()),
-  articulo:document.getElementById("interArticulo").value.trim(),
-  tipo:document.getElementById("interTipo").value,
-  persona:document.getElementById("interPersona").value.trim(),
-  fecha:document.getElementById("interFecha").value,
-  notas:document.getElementById("interNotas").value.trim()
- });
- e.target.reset();guardar();
-});
-function pintarIntercambios(){
- const el=document.getElementById("historial");
- if(!intercambios.length){el.innerHTML="<p class='muted'>Todavía no hay intercambios registrados.</p>";return;}
- el.innerHTML=intercambios.map(x=>`
- <div class="item"><div class="item-info">
- <b>${seguro(x.tipo)}: ${seguro(x.articulo)}</b>
- <div>${seguro(x.persona)} ${x.fecha?"· "+seguro(x.fecha):""}</div>
- ${x.notas?`<p>${seguro(x.notas)}</p>`:""}
- <button class="danger" onclick="borrarIntercambio('${x.id}')">Borrar</button>
- </div></div>`).join("");
-}
-function borrarIntercambio(id){
- if(!confirm("¿Borrar este intercambio?"))return;
- intercambios=intercambios.filter(x=>x.id!==id);guardar();
-}
+
+
+
 function exportar(){
  const blob=new Blob([JSON.stringify({articulos,intercambios},null,2)],{type:"application/json"});
  descargar(blob,"mi-coleccion-cervecera.json");
