@@ -208,7 +208,7 @@ function guardar() {
     actualizar();
     return true;
   } catch (e) {
-    alert("No se han podido guardar los cambios. Puede que el almacenamiento del navegador esté lleno, especialmente por las fotografías. Prueba con una imagen más pequeña.");
+    alert("Error al guardar: " + e.name + " - " + e.message);
     return false;
   }
 }
