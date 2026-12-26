@@ -205,7 +205,7 @@ function generarReferencia(marca, tipo) {
 function guardar() {
   try {
     localStorage.setItem(KEY, JSON.stringify({articulos}));
-    actualizar();
+    actualizarEstadisticas();
     return true;
   } catch (e) {
     alert("Error al guardar: " + e.name + " - " + e.message);
