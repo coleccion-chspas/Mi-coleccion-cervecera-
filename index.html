@@ -7,7 +7,7 @@
 <nav><button data-tab="inicio" class="active">Inicio</button><button data-tab="chapas">Chapas</button><button data-tab="posavasos">Posavasos</button><button data-tab="anadir">Añadir</button><button data-tab="etiquetas">Etiquetas</button><button data-tab="duplicados">Duplicados</button></nav>
 <main>
 <section id="inicio" class="page active"><h2>Mi colección</h2><div class="stats"><div class="stat"><strong id="totalArt">0</strong><span>Artículos</span></div><div class="stat"><strong id="totalUni">0</strong><span>Unidades</span></div><div class="stat"><strong id="totalDup">0</strong><span>Duplicados</span></div></div><div class="panel">Organiza tus chapas, posavasos y etiquetas.<div class="actions"><button class="primary" onclick="abrirTab('buscar')">🔎 Buscar en mi colección</button><button class="secondary" onclick="abrirTab('anadir')">＋ Añadir artículo</button></div></div></section>
-<section id="buscar" class="page"><h2>Buscar en mi colección</h2><div class="panel"><label for="textoBuscar">¿Qué quieres encontrar?</label><input id="textoBuscar" type="search" placeholder="Marca, variedad, país o referencia..." autocomplete="off"><p class="meta">La búsqueda incluye chapas, posavasos y etiquetas.</p></div><div id="resultadosBuscar"><div class="empty">Escribe algo para empezar a buscar.</div></div></section>
+<section id="buscar" class="page"><h2>Filtrar mi colección</h2><div class="panel"><div class="row"><div><label for="filtroTipoBuscar">Tipo de pieza</label><select id="filtroTipoBuscar"><option value="">Todos los tipos</option><option>Chapa</option><option>Posavasos</option><option>Etiqueta</option></select></div><div><label for="filtroMarcaBuscar">Marca</label><select id="filtroMarcaBuscar"><option value="">Todas las marcas</option></select></div></div><div class="row"><div><label for="filtroVariedadBuscar">Variedad</label><select id="filtroVariedadBuscar"><option value="">Todas las variedades</option></select></div><div><label for="filtroPaisBuscar">País</label><select id="filtroPaisBuscar"><option value="">Todos los países</option></select></div></div><div class="actions"><button class="secondary" type="button" onclick="limpiarFiltros()">Limpiar filtros</button></div><p class="meta">Puedes combinar varios filtros. Las piezas aparecerán con sus fotografías y datos.</p></div><div id="resumenFiltros" class="meta"></div><div id="resultadosBuscar"></div></section>
 <section id="chapas" class="page"><h2>Mis chapas</h2><div id="listaChapas"></div></section>
 <section id="posavasos" class="page"><h2>Mis posavasos</h2><div id="listaPosavasos"></div></section>
 <section id="anadir" class="page"><h2 id="tituloFormulario">Añadir a la colección</h2><div class="panel"><form id="formArticulo"><input type="hidden" id="editId"><label>Tipo de artículo</label><select id="tipo"><option>Chapa</option><option>Posavasos</option></select>
@@ -24,7 +24,7 @@
 const KEY='miColeccionCervecera_v1';let articulos=[],etiquetas=[],fotoPrincipal='',fotoReverso='',fotoEtiquetaData='';const $=id=>document.getElementById(id);
 function cargar(){try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');articulos=Array.isArray(d)?d:(d.articulos||[]);etiquetas=d.etiquetas||[];}catch(e){articulos=[];etiquetas=[];}}
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify({articulos,etiquetas}));return true}catch(e){alert('No se pudo guardar: puede faltar espacio de almacenamiento. Prueba con una foto más pequeña.');return false}}
-function abrirTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='buscar'){ $('textoBuscar').value=''; $('resultadosBuscar').innerHTML='<div class="empty">Escribe algo para empezar a buscar.</div>'; setTimeout(()=>$('textoBuscar').focus(),100)}if(id==='chapas')pintarLista('Chapa','listaChapas');if(id==='posavasos')pintarLista('Posavasos','listaPosavasos');if(id==='etiquetas')pintarEtiquetas();if(id==='duplicados')pintarDuplicados();window.scrollTo(0,0)}
+function abrirTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='buscar'){prepararFiltros();filtrarColeccion()}if(id==='chapas')pintarLista('Chapa','listaChapas');if(id==='posavasos')pintarLista('Posavasos','listaPosavasos');if(id==='etiquetas')pintarEtiquetas();if(id==='duplicados')pintarDuplicados();window.scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>abrirTab(b.dataset.tab));
 function prefijo(m){let n=(m||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(n.includes('ESTRELLAGALICIA'))return'EGA';if(n.includes('ESTRELLADAMM'))return'EDA';return n.slice(0,3).padEnd(3,'X')}
 function referencia(m,t,id){let p=prefijo(m),max=0;articulos.forEach(a=>{if(a.id!==id&&a.tipo===t&&a.marca===m&&a.referencia){let x=a.referencia.match(/-(\d+)$/);if(x)max=Math.max(max,+x[1])}});return p+'-'+String(max+1).padStart(4,'0')}
@@ -46,19 +46,48 @@ function pintarEtiquetas(){$('listaEtiquetas').innerHTML=etiquetas.length?etique
 function editarEtiqueta(id){let x=etiquetas.find(a=>a.id===id);$('editEtiqueta').value=id;$('marcaEtiqueta').value=x.marca;$('variedadEtiqueta').value=x.variedad||'';fotoEtiquetaData=x.foto||'';$('previewEtiqueta').innerHTML=fotoEtiquetaData?`<img src="${fotoEtiquetaData}">`:''}
 function borrarEtiqueta(id){if(confirm('¿Borrar etiqueta?')){etiquetas=etiquetas.filter(x=>x.id!==id);guardar();pintarEtiquetas();estadisticas()}}
 
-$('textoBuscar').addEventListener('input',buscarEnColeccion);
-function buscarEnColeccion(){
- let q=$('textoBuscar').value.trim().toLocaleLowerCase('es');
- if(!q){$('resultadosBuscar').innerHTML='<div class="empty">Escribe algo para empezar a buscar.</div>';return}
+
+['filtroTipoBuscar','filtroMarcaBuscar','filtroVariedadBuscar','filtroPaisBuscar'].forEach(id=>$(id).addEventListener('change',filtrarColeccion));
+function opcionesUnicas(valores,primera){
+ let unicos=[...new Set(valores.map(v=>(v||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+ return `<option value="">${primera}</option>`+unicos.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join('');
+}
+function prepararFiltros(){
+ let marcaActual=$('filtroMarcaBuscar').value,variedadActual=$('filtroVariedadBuscar').value,paisActual=$('filtroPaisBuscar').value;
+ $('filtroMarcaBuscar').innerHTML=opcionesUnicas([...articulos.map(x=>x.marca),...etiquetas.map(x=>x.marca)],'Todas las marcas');
+ $('filtroVariedadBuscar').innerHTML=opcionesUnicas([...articulos.map(x=>x.variedad),...etiquetas.map(x=>x.variedad)],'Todas las variedades');
+ $('filtroPaisBuscar').innerHTML=opcionesUnicas(articulos.map(x=>x.pais),'Todos los países');
+ if([...$('filtroMarcaBuscar').options].some(o=>o.value===marcaActual))$('filtroMarcaBuscar').value=marcaActual;
+ if([...$('filtroVariedadBuscar').options].some(o=>o.value===variedadActual))$('filtroVariedadBuscar').value=variedadActual;
+ if([...$('filtroPaisBuscar').options].some(o=>o.value===paisActual))$('filtroPaisBuscar').value=paisActual;
+}
+function limpiarFiltros(){
+ $('filtroTipoBuscar').value='';$('filtroMarcaBuscar').value='';$('filtroVariedadBuscar').value='';$('filtroPaisBuscar').value='';
+ filtrarColeccion();
+}
+function filtrarColeccion(){
+ let tipo=$('filtroTipoBuscar').value,marca=$('filtroMarcaBuscar').value,variedad=$('filtroVariedadBuscar').value,pais=$('filtroPaisBuscar').value;
  let encontrados=[];
  articulos.forEach(x=>{
-  let campos=[x.tipo,x.marca,x.variedad,x.pais,x.referencia,x.estado,x.forma,x.tamano,x.material].concat([x.diametro,x.ancho,x.alto,x.grosor]).join(' ').toLocaleLowerCase('es');
-  if(campos.includes(q))encontrados.push({tipo:x.tipo,marca:x.marca,variedad:x.variedad,pais:x.pais,referencia:x.referencia,id:x.id,clase:'articulo'});
+  if((!tipo||tipo===x.tipo)&&(!marca||marca===x.marca)&&(!variedad||variedad===(x.variedad||''))&&(!pais||pais===x.pais))encontrados.push({...x,clase:'articulo'});
  });
  etiquetas.forEach(x=>{
-  if([x.marca,x.variedad,'etiqueta'].join(' ').toLocaleLowerCase('es').includes(q))encontrados.push({tipo:'Etiqueta',marca:x.marca,variedad:x.variedad,id:x.id,clase:'etiqueta'});
+  if((!tipo||tipo==='Etiqueta')&&(!marca||marca===x.marca)&&(!variedad||variedad===(x.variedad||''))&&!pais)encontrados.push({...x,tipo:'Etiqueta',clase:'etiqueta'});
  });
- $('resultadosBuscar').innerHTML=encontrados.length?encontrados.map(x=>`<article class="item"><div class="itemhead"><h3>${esc(x.marca)}${x.variedad?' · '+esc(x.variedad):''}</h3><span class="ref">${esc(x.tipo)}</span></div><div class="meta">${x.pais?esc(x.pais)+' · ':''}${x.referencia?'Referencia: '+esc(x.referencia):''}</div><div class="actions"><button class="secondary" onclick="${x.clase==='etiqueta'?"abrirTab('etiquetas');editarEtiqueta('"+x.id+"')":"editar('"+x.id+"')"}">Ver / Editar</button></div></article>`).join(''):'<div class="empty">No se han encontrado resultados.</div>';
+ $('resumenFiltros').textContent=`${encontrados.length} pieza(s) encontrada(s)`;
+ $('resultadosBuscar').innerHTML=encontrados.length?encontrados.map(x=>{
+  let datos=x.clase==='etiqueta'
+   ? `<div class="meta">Colección: Etiquetas</div>`
+   : `<div class="meta">${esc(x.pais)}${x.referencia?' · Referencia: '+esc(x.referencia):''}<br>${x.unidades||1} unidad(es)${x.estado?' · Estado: '+esc(x.estado):''}${x.tipo==='Posavasos'?'<br>'+['forma','tamano','diametro','ancho','alto','grosor','material'].filter(k=>x[k]).map(k=>esc(k)+': '+esc(x[k])).join(' · '):''}</div>`;
+  let fotos=`<div class="photos">${x.foto?`<img src="${x.foto}" onclick="ver(this.src)" alt="Fotografía de ${esc(x.marca)}">`: '<span class="meta">Sin fotografía</span>'}${x.fotoReverso?`<img src="${x.fotoReverso}" onclick="ver(this.src)" alt="Reverso">`:''}</div>`;
+  let acciones=x.clase==='etiqueta'
+   ? `<button class="secondary" onclick="abrirTab('etiquetas');editarEtiqueta('${x.id}')">Editar</button><button class="secondary danger" onclick="borrarEtiqueta('${x.id}');filtrarColeccion()">Borrar</button>`
+   : `<button class="secondary" onclick="editar('${x.id}')">Editar</button><button class="secondary danger" onclick="borrarDesdeFiltros('${x.id}')">Borrar</button>`;
+  return `<article class="item"><div class="itemhead"><h3>${esc(x.marca)}${x.variedad?' · '+esc(x.variedad):''}</h3><span class="ref">${esc(x.tipo)}</span></div>${datos}${fotos}<div class="actions">${acciones}</div></article>`;
+ }).join(''):'<div class="empty">No hay piezas que coincidan con esos filtros.</div>';
+}
+function borrarDesdeFiltros(id){
+ if(confirm('¿Borrar este artículo?')){articulos=articulos.filter(x=>x.id!==id);guardar();estadisticas();prepararFiltros();filtrarColeccion()}
 }
 
 function pintarDuplicados(){let a=articulos.filter(x=>x.unidades>1);$('listaDuplicados').innerHTML=a.length?a.map(x=>`<div class="item">${esc(x.marca)} ${esc(x.variedad)} · ${x.unidades} unidades</div>`).join(''):'<div class="empty">Todavía no tienes duplicados.</div>'}
