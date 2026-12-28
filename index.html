@@ -1,122 +1,51 @@
 <!DOCTYPE html>
-<html lang="es">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123f43">
-<title>Mi Colección Cervecera</title>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123f43"><title>Mi Colección Cervecera</title>
 <style>
-:root{--dark:#123f43;--deep:#0b3034;--teal:#18777a;--mint:#dff2e9;--cream:#f5fbf7;--gold:#d4ad58;--ink:#173638;--muted:#607879;--white:#fff;--line:#d5e5df;--danger:#a33d36}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-header{background:linear-gradient(135deg,var(--deep),var(--teal));color:white;padding:22px 16px 18px;text-align:center}
-header h1{font-size:23px;margin:0 0 5px}header p{margin:0;color:#d9eee7;font-size:13px}
-nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#e6f2ec;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-nav button{flex:0 0 auto;border:0;border-radius:20px;padding:10px 14px;background:white;color:var(--dark);font-weight:700}
-nav button.active{background:var(--dark);color:white}
-main{max-width:900px;margin:auto;padding:16px}
-section.page{display:none}section.page.active{display:block}
-h2{font-size:21px;color:var(--dark);margin:8px 0 14px}
-.panel,.item,.stat{background:white;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:13px;box-shadow:0 3px 12px #163c3b0a}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center;padding:12px 5px}.stat strong{display:block;font-size:22px;color:var(--teal)}.stat span{font-size:12px;color:var(--muted)}
-label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}
-input,select,textarea{width:100%;border:1px solid #bfd4cc;border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink)}
-textarea{min-height:75px;resize:vertical}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button.primary,.action{border:0;border-radius:11px;padding:11px 15px;background:var(--teal);color:white;font-weight:700;font-size:14px}
-button.secondary{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#f3f8f5;color:var(--dark);font-weight:650}
-button.danger{background:#fff0ee;color:var(--danger);border:1px solid #f0c9c4}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.photo-buttons{display:flex;gap:8px;flex-wrap:wrap}.photo-buttons label{margin:0;display:inline-flex;align-items:center;gap:6px;border-radius:10px;background:#e8f4ee;padding:10px 12px;color:var(--dark);font-size:13px}
-.photo-buttons input{display:none}
-.preview{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px}.preview img{width:115px;height:115px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
-.item-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.item h3{margin:0;color:var(--dark);font-size:17px}.ref{font-size:12px;color:var(--muted);white-space:nowrap}
-.item-photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.item-photos img{width:145px;height:145px;object-fit:cover;border-radius:12px;border:1px solid var(--line);cursor:zoom-in}
-.meta{font-size:13px;color:var(--muted);line-height:1.55;margin-top:6px}.empty{color:var(--muted);text-align:center;padding:22px}
-.hidden{display:none!important}footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 10px}
-#visor{position:fixed;inset:0;background:#061b1ddd;display:none;align-items:center;justify-content:center;z-index:20;padding:15px}#visor.open{display:flex}#visor img{max-width:96vw;max-height:88vh;object-fit:contain;border-radius:10px}#visor button{position:absolute;top:15px;right:15px;border:0;border-radius:50%;width:42px;height:42px;font-size:24px}
-@media(max-width:520px){main{padding:12px}.row{grid-template-columns:1fr}.item-photos img{width:calc(50% - 5px);height:160px}.stats{gap:5px}}
-</style>
-</head>
-<body>
+:root{--dark:#123f43;--teal:#18777a;--cream:#f5fbf7;--line:#d5e5df;--ink:#173638;--muted:#607879}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:system-ui,sans-serif}header{background:linear-gradient(135deg,#0b3034,var(--teal));color:white;text-align:center;padding:20px}header h1{margin:0 0 5px;font-size:23px}header p{margin:0;font-size:13px}nav{display:flex;gap:7px;overflow:auto;padding:10px;background:#e6f2ec;position:sticky;top:0;z-index:3}nav button{white-space:nowrap;border:0;border-radius:20px;padding:10px 14px;background:white;color:var(--dark);font-weight:bold}nav button.active,.primary{background:var(--dark);color:white}main{max-width:850px;margin:auto;padding:14px}.page{display:none}.page.active{display:block}h2{color:var(--dark)}.panel,.item,.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{text-align:center}.stat strong{display:block;font-size:22px;color:var(--teal)}.stat span,.meta,.ref{font-size:13px;color:var(--muted)}label{display:block;font-weight:650;font-size:14px;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid #bfd4cc;border-radius:10px;background:white;font:inherit}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.primary,.secondary{border:0;border-radius:10px;padding:11px 14px;font-weight:700}.secondary{background:#e8f4ee;color:var(--dark)}.danger{background:#fff0ee;color:#a33d36}.actions,.photo-buttons{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.photo-buttons label{margin:0;padding:10px;background:#e8f4ee;border-radius:10px}.photo-buttons input{display:none}.preview,.photos{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.preview img{width:110px;height:110px;object-fit:cover}.photos img{width:145px;height:145px;object-fit:cover;border-radius:12px;cursor:zoom-in}.preview img,.photos img{border-radius:12px;border:1px solid var(--line)}.hidden{display:none!important}.item h3{margin:0;color:var(--dark)}.itemhead{display:flex;justify-content:space-between;gap:8px}.empty{text-align:center;padding:20px;color:var(--muted)}footer{text-align:center;padding:22px;color:var(--muted);font-size:12px}#visor{display:none;position:fixed;inset:0;background:#061b1ddd;z-index:10;align-items:center;justify-content:center}#visor.open{display:flex}#visor img{max-width:95vw;max-height:88vh}#visor button{position:absolute;right:15px;top:15px;padding:10px 15px}@media(max-width:520px){.row{grid-template-columns:1fr}.photos img{width:calc(50% - 5px);height:155px}}
+</style></head><body>
 <header><h1>🍻 Mi Colección Cervecera</h1><p>Chapas, posavasos, etiquetas y recuerdos cerveceros</p></header>
-<nav id="nav">
-<button data-tab="inicio" class="active">Inicio</button><button data-tab="chapas">Chapas</button><button data-tab="posavasos">Posavasos</button><button data-tab="anadir">Añadir</button><button data-tab="etiquetas">Etiquetas</button><button data-tab="duplicados">Duplicados</button>
-</nav>
+<nav><button data-tab="inicio" class="active">Inicio</button><button data-tab="chapas">Chapas</button><button data-tab="posavasos">Posavasos</button><button data-tab="anadir">Añadir</button><button data-tab="etiquetas">Etiquetas</button><button data-tab="duplicados">Duplicados</button></nav>
 <main>
-<section id="inicio" class="page active">
-<h2>Mi colección</h2><div class="stats">
-<div class="stat"><strong id="totalArt">0</strong><span>Artículos</span></div>
-<div class="stat"><strong id="totalUni">0</strong><span>Unidades</span></div>
-<div class="stat"><strong id="totalDup">0</strong><span>Duplicados</span></div>
-</div>
-<div class="panel"><p>Organiza tus chapas, posavasos y etiquetas. Usa las pestañas para consultar cada parte de tu colección.</p><button class="primary" onclick="abrirTab('anadir')">＋ Añadir artículo</button></div>
-</section>
+<section id="inicio" class="page active"><h2>Mi colección</h2><div class="stats"><div class="stat"><strong id="totalArt">0</strong><span>Artículos</span></div><div class="stat"><strong id="totalUni">0</strong><span>Unidades</span></div><div class="stat"><strong id="totalDup">0</strong><span>Duplicados</span></div></div><div class="panel">Organiza tus chapas, posavasos y etiquetas.<div class="actions"><button class="primary" onclick="abrirTab('anadir')">＋ Añadir artículo</button></div></div></section>
 <section id="chapas" class="page"><h2>Mis chapas</h2><div id="listaChapas"></div></section>
 <section id="posavasos" class="page"><h2>Mis posavasos</h2><div id="listaPosavasos"></div></section>
-<section id="anadir" class="page">
-<h2 id="tituloFormulario">Añadir a la colección</h2>
-<div class="panel">
-<form id="formArticulo">
-<input type="hidden" id="editId">
-<label for="tipo">Tipo de artículo</label><select id="tipo"><option value="Chapa">Chapa</option><option value="Posavasos">Posavasos</option></select>
-<div class="row"><div><label for="marca">Marca</label><input id="marca" required placeholder="Ej. Estrella Galicia"></div><div><label for="pais">País</label><input id="pais" placeholder="Ej. España"></div></div>
-<div class="row"><div><label for="unidades">Unidades</label><input id="unidades" type="number" min="1" value="1" required></div><div><label for="estado">Estado de conservación</label><input id="estado" placeholder="Ej. Muy bueno"></div></div>
-<div id="camposPosavasos" class="hidden">
-<div class="row"><div><label for="forma">Forma</label><input id="forma" placeholder="Redondo, cuadrado..."></div><div><label for="tamano">Tamaño</label><input id="tamano" placeholder="Pequeño, grande..."></div></div>
-<div class="row"><div><label for="diametro">Diámetro</label><input id="diametro" placeholder="mm"></div><div><label for="ancho">Ancho</label><input id="ancho" placeholder="mm"></div></div>
-<div class="row"><div><label for="alto">Alto</label><input id="alto" placeholder="mm"></div><div><label for="grosor">Grosor</label><input id="grosor" placeholder="mm"></div></div>
-<label for="material">Material</label><select id="material"><option value="">Seleccionar</option><option>Cartón</option><option>Plástico</option><option>Corcho</option><option>Madera</option><option>Metal</option><option>Otro</option></select>
-</div>
-<label>Fotografía principal</label><div class="photo-buttons">
-<label>📷 Hacer foto<input id="camara" type="file" accept="image/*" capture="environment"></label>
-<label>🖼️ Elegir de galería<input id="foto" type="file" accept="image/*"></label>
-</div><div class="preview" id="previewPrincipal"></div>
-<div id="grupoReverso" class="hidden"><label>Fotografía del reverso (opcional)</label><div class="photo-buttons">
-<label>📷 Hacer foto<input id="camaraReverso" type="file" accept="image/*" capture="environment"></label>
-<label>🖼️ Elegir de galería<input id="fotoReverso" type="file" accept="image/*"></label>
-</div><div class="preview" id="previewReverso"></div></div>
-<div class="actions"><button class="primary" type="submit">Guardar</button><button class="secondary" type="button" onclick="limpiarFormulario()">Limpiar</button></div>
-</form></div>
-</section>
-<section id="etiquetas" class="page"><h2>Mis etiquetas</h2>
-<div class="panel"><form id="formEtiqueta"><input type="hidden" id="editEtiqueta"><label for="marcaEtiqueta">Marca</label><input id="marcaEtiqueta" required placeholder="Nombre de la marca">
-<label>Fotografía</label><div class="photo-buttons"><label>📷 Hacer foto<input id="camaraEtiqueta" type="file" accept="image/*" capture="environment"></label><label>🖼️ Elegir de galería<input id="fotoEtiqueta" type="file" accept="image/*"></label></div><div class="preview" id="previewEtiqueta"></div>
-<div class="actions"><button class="primary" type="submit">Guardar etiqueta</button><button class="secondary" type="button" onclick="limpiarEtiqueta()">Limpiar</button></div></form></div><div id="listaEtiquetas"></div>
-</section>
+<section id="anadir" class="page"><h2 id="tituloFormulario">Añadir a la colección</h2><div class="panel"><form id="formArticulo"><input type="hidden" id="editId"><label>Tipo de artículo</label><select id="tipo"><option>Chapa</option><option>Posavasos</option></select>
+<div class="row"><div><label>Marca</label><input id="marca" required placeholder="Ej. Mahou"></div><div><label>Variedad</label><input id="variedad" placeholder="Ej. Tostada, 0.0, Reserva"></div></div>
+<div class="row"><div><label>País</label><input id="pais" placeholder="Ej. España"></div><div><label>Unidades</label><input id="unidades" type="number" min="1" value="1"></div></div><label>Estado de conservación</label><input id="estado" placeholder="Ej. Muy bueno">
+<div id="camposPosavasos" class="hidden"><div class="row"><div><label>Forma</label><input id="forma"></div><div><label>Tamaño</label><input id="tamano"></div></div><div class="row"><div><label>Diámetro</label><input id="diametro"></div><div><label>Ancho</label><input id="ancho"></div></div><div class="row"><div><label>Alto</label><input id="alto"></div><div><label>Grosor</label><input id="grosor"></div></div><label>Material</label><select id="material"><option value="">Seleccionar</option><option>Cartón</option><option>Plástico</option><option>Corcho</option><option>Madera</option><option>Metal</option><option>Otro</option></select></div>
+<label>Fotografía principal</label><div class="photo-buttons"><label>📷 Hacer foto<input id="camara" type="file" accept="image/*" capture="environment"></label><label>🖼️ Galería<input id="foto" type="file" accept="image/*"></label></div><div class="preview" id="previewPrincipal"></div>
+<div id="grupoReverso" class="hidden"><label>Fotografía del reverso</label><div class="photo-buttons"><label>📷 Hacer foto<input id="camaraReverso" type="file" accept="image/*" capture="environment"></label><label>🖼️ Galería<input id="fotoReverso" type="file" accept="image/*"></label></div><div class="preview" id="previewReverso"></div></div>
+<div class="actions"><button class="primary" type="submit">Guardar</button><button class="secondary" type="button" onclick="limpiarFormulario()">Limpiar</button></div></form></div></section>
+<section id="etiquetas" class="page"><h2>Mis etiquetas</h2><div class="panel"><form id="formEtiqueta"><input type="hidden" id="editEtiqueta"><label>Marca</label><input id="marcaEtiqueta" required><label>Variedad</label><input id="variedadEtiqueta" placeholder="Ej. Tostada, 0.0, Reserva"><label>Fotografía</label><div class="photo-buttons"><label>📷 Hacer foto<input id="camaraEtiqueta" type="file" accept="image/*" capture="environment"></label><label>🖼️ Galería<input id="fotoEtiqueta" type="file" accept="image/*"></label></div><div class="preview" id="previewEtiqueta"></div><div class="actions"><button class="primary">Guardar etiqueta</button><button class="secondary" type="button" onclick="limpiarEtiqueta()">Limpiar</button></div></form></div><div id="listaEtiquetas"></div></section>
 <section id="duplicados" class="page"><h2>Mis duplicados</h2><div id="listaDuplicados"></div></section>
-</main><footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer>
-<div id="visor" onclick="cerrarVisor()"><button aria-label="Cerrar">×</button><img id="visorImg" alt="Fotografía ampliada"></div>
+</main><footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer><div id="visor" onclick="cerrarVisor()"><button>×</button><img id="visorImg"></div>
 <script>
-const KEY='miColeccionCervecera_v1';
-let articulos=[],etiquetas=[],fotoPrincipal='',fotoReverso='',fotoEtiquetaData='';
-const $=id=>document.getElementById(id);
-function cargar(){try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');articulos=Array.isArray(d)?d:(d.articulos||[]);etiquetas=d.etiquetas||[];}catch(e){articulos=[];etiquetas=[];}}
-function guardarDatos(){try{localStorage.setItem(KEY,JSON.stringify({articulos,etiquetas}));return true;}catch(e){alert('No se pudo guardar. El almacenamiento del navegador puede estar lleno. Prueba con una fotografía más pequeña.');return false;}}
-function abrirTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='chapas')pintarLista('Chapa','listaChapas');if(id==='posavasos')pintarLista('Posavasos','listaPosavasos');if(id==='etiquetas')pintarEtiquetas();if(id==='duplicados')pintarDuplicados();window.scrollTo(0,0);}
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>abrirTab(b.dataset.tab)));
-function prefijoMarca(marca){const nombre=(marca||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(nombre.includes('ESTRELLAGALICIA'))return'EGA';if(nombre.includes('ESTRELLADAMM'))return'EDA';return nombre.slice(0,3).padEnd(3,'X');}
-function generarReferencia(marca,tipo,idActual){const pref=prefijoMarca(marca);let max=0;articulos.forEach(a=>{if(a.id!==idActual&&a.tipo===tipo&&a.marca===marca&&a.referencia){const m=a.referencia.match(/-(\d+)$/);if(m)max=Math.max(max,Number(m[1]));}});return pref+'-'+String(max+1).padStart(4,'0');}
-function mostrarCampos(){const p=$('tipo').value==='Posavasos';$('camposPosavasos').classList.toggle('hidden',!p);$('grupoReverso').classList.toggle('hidden',!p);}
-$('tipo').addEventListener('change',mostrarCampos);
-function leerArchivo(file,compress=false){return new Promise((resolve,reject)=>{if(!file){resolve('');return;}if(file.size>10*1024*1024){alert('La fotografía supera 10 MB. Elige una más pequeña.');resolve(null);return;}const r=new FileReader();r.onerror=reject;r.onload=()=>{if(!compress){resolve(r.result);return;}const im=new Image();im.onload=()=>{const max=1600,s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82));};im.onerror=()=>resolve(r.result);im.src=r.result;};r.readAsDataURL(file);});}
-async function actualizarFoto(tipo){const cam=$('camara'+(tipo==='principal'?'':'Reverso')).files[0],gal=$('foto'+(tipo==='principal'?'':'Reverso')).files[0],f=cam||gal;if(!f)return;const data=await leerArchivo(f,!!cam);if(data===null)return;if(tipo==='principal'){fotoPrincipal=data;$('previewPrincipal').innerHTML=data?`<img src="${data}">`:'';}else{fotoReverso=data;$('previewReverso').innerHTML=data?`<img src="${data}">`:'';}}
-$('camara').addEventListener('change',()=>actualizarFoto('principal'));$('foto').addEventListener('change',()=>actualizarFoto('principal'));$('camaraReverso').addEventListener('change',()=>actualizarFoto('reverso'));$('fotoReverso').addEventListener('change',()=>actualizarFoto('reverso'));
-function limpiarFormulario(){ $('formArticulo').reset();$('editId').value='';$('unidades').value=1;fotoPrincipal='';fotoReverso='';$('previewPrincipal').innerHTML='';$('previewReverso').innerHTML='';$('tituloFormulario').textContent='Añadir a la colección';$('tipo').value='Chapa';mostrarCampos();}
-$('formArticulo').addEventListener('submit',async e=>{e.preventDefault();const id=$('editId').value||String(Date.now()),old=articulos.find(a=>a.id===id);const tipo=$('tipo').value,marca=$('marca').value.trim();if(!marca){alert('Escribe la marca.');return;}const referencia=old?.referencia||generarReferencia(marca,tipo,id);const a={id,tipo,marca,pais:$('pais').value.trim(),unidades:Math.max(1,Number($('unidades').value)||1),estado:$('estado').value.trim(),referencia,foto:fotoPrincipal||old?.foto||'',fotoReverso:tipo==='Posavasos'?(fotoReverso||old?.fotoReverso||''):'',forma:$('forma').value,tamano:$('tamano').value,diametro:$('diametro').value,ancho:$('ancho').value,alto:$('alto').value,grosor:$('grosor').value,material:$('material').value};if(old)articulos=articulos.map(x=>x.id===id?a:x);else articulos.push(a);if(guardarDatos()){limpiarFormulario();actualizarEstadisticas();abrirTab(tipo==='Chapa'?'chapas':'posavasos');}});
-function escapeHtml(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function pintarLista(tipo,target){const arr=articulos.filter(a=>a.tipo===tipo);$(target).innerHTML=arr.length?arr.map(a=>`<article class="item"><div class="item-head"><h3>${escapeHtml(a.marca)}</h3><span class="ref">${escapeHtml(a.referencia)}</span></div><div class="meta">${escapeHtml(a.pais)} · ${a.unidades} unidad(es)${a.estado?' · Estado: '+escapeHtml(a.estado):''}${tipo==='Posavasos'?'<br>'+['forma','tamano','diametro','ancho','alto','grosor','material'].filter(k=>a[k]).map(k=>escapeHtml(k)+': '+escapeHtml(a[k])).join(' · '):''}</div><div class="item-photos">${a.foto?`<img src="${a.foto}" onclick="verFoto(this.src)">`:''}${a.fotoReverso?`<img src="${a.fotoReverso}" onclick="verFoto(this.src)" title="Reverso">`:''}</div><div class="actions"><button class="secondary" onclick="editarArticulo('${a.id}')">Editar</button><button class="secondary danger" onclick="borrarArticulo('${a.id}')">Borrar</button></div></article>`).join(''):'<div class="empty">Todavía no has añadido '+(tipo==='Chapa'?'chapas':'posavasos')+'.</div>';}
-function editarArticulo(id){const a=articulos.find(x=>x.id===id);if(!a)return;abrirTab('anadir');$('editId').value=a.id;$('tipo').value=a.tipo;$('marca').value=a.marca;$('pais').value=a.pais;$('unidades').value=a.unidades;$('estado').value=a.estado;$('forma').value=a.forma||'';$('tamano').value=a.tamano||'';$('diametro').value=a.diametro||'';$('ancho').value=a.ancho||'';$('alto').value=a.alto||'';$('grosor').value=a.grosor||'';$('material').value=a.material||'';fotoPrincipal=a.foto||'';fotoReverso=a.fotoReverso||'';$('previewPrincipal').innerHTML=fotoPrincipal?`<img src="${fotoPrincipal}">`:'';$('previewReverso').innerHTML=fotoReverso?`<img src="${fotoReverso}">`:'';$('tituloFormulario').textContent='Editar artículo';mostrarCampos();}
-function borrarArticulo(id){if(confirm('¿Borrar este artículo?')){articulos=articulos.filter(a=>a.id!==id);guardarDatos();actualizarEstadisticas();const tab=$('chapas').classList.contains('active')?'chapas':'posavasos';abrirTab(tab);}}
-async function cambiarFotoEtiqueta(){const f=$('camaraEtiqueta').files[0]||$('fotoEtiqueta').files[0];if(!f)return;const d=await leerArchivo(f,!!$('camaraEtiqueta').files[0]);if(d===null)return;fotoEtiquetaData=d;$('previewEtiqueta').innerHTML=`<img src="${d}">`;}
-$('camaraEtiqueta').addEventListener('change',cambiarFotoEtiqueta);$('fotoEtiqueta').addEventListener('change',cambiarFotoEtiqueta);
-function limpiarEtiqueta(){$('formEtiqueta').reset();$('editEtiqueta').value='';fotoEtiquetaData='';$('previewEtiqueta').innerHTML='';}
-$('formEtiqueta').addEventListener('submit',e=>{e.preventDefault();const id=$('editEtiqueta').value||String(Date.now()),old=etiquetas.find(x=>x.id===id),obj={id,marca:$('marcaEtiqueta').value.trim(),foto:fotoEtiquetaData||old?.foto||''};if(old)etiquetas=etiquetas.map(x=>x.id===id?obj:x);else etiquetas.push(obj);if(guardarDatos()){limpiarEtiqueta();pintarEtiquetas();actualizarEstadisticas();}});
-function pintarEtiquetas(){$('listaEtiquetas').innerHTML=etiquetas.length?etiquetas.map(a=>`<article class="item"><h3>${escapeHtml(a.marca)}</h3><div class="item-photos">${a.foto?`<img src="${a.foto}" onclick="verFoto(this.src)">`:''}</div><div class="actions"><button class="secondary" onclick="editarEtiqueta('${a.id}')">Editar</button><button class="secondary danger" onclick="borrarEtiqueta('${a.id}')">Borrar</button></div></article>`).join(''):'<div class="empty">Todavía no has añadido etiquetas.</div>';}
-function editarEtiqueta(id){const a=etiquetas.find(x=>x.id===id);$('editEtiqueta').value=id;$('marcaEtiqueta').value=a.marca;fotoEtiquetaData=a.foto||'';$('previewEtiqueta').innerHTML=fotoEtiquetaData?`<img src="${fotoEtiquetaData}">`:'';window.scrollTo(0,0);}
-function borrarEtiqueta(id){if(confirm('¿Borrar esta etiqueta?')){etiquetas=etiquetas.filter(x=>x.id!==id);guardarDatos();pintarEtiquetas();actualizarEstadisticas();}}
-function pintarDuplicados(){const arr=articulos.filter(a=>Number(a.unidades)>1);$('listaDuplicados').innerHTML=arr.length?arr.map(a=>`<article class="item"><strong>${escapeHtml(a.marca)}</strong><div class="meta">${escapeHtml(a.referencia)} · ${escapeHtml(a.tipo)} · ${a.unidades} unidades</div></article>`).join(''):'<div class="empty">Todavía no tienes artículos con más de una unidad.</div>';}
-function actualizarEstadisticas(){$('totalArt').textContent=articulos.length+etiquetas.length;$('totalUni').textContent=articulos.reduce((n,a)=>n+Number(a.unidades||1),0)+etiquetas.length;$('totalDup').textContent=articulos.filter(a=>Number(a.unidades)>1).length;}
-function verFoto(src){$('visorImg').src=src;$('visor').classList.add('open')}function cerrarVisor(){$('visor').classList.remove('open')}
-cargar();mostrarCampos();actualizarEstadisticas();pintarEtiquetas();
-</script>
-</body></html>
+const KEY='miColeccionCervecera_v1';let articulos=[],etiquetas=[],fotoPrincipal='',fotoReverso='',fotoEtiquetaData='';const $=id=>document.getElementById(id);
+function cargar(){try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');articulos=Array.isArray(d)?d:(d.articulos||[]);etiquetas=d.etiquetas||[];}catch(e){articulos=[];etiquetas=[];}}
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify({articulos,etiquetas}));return true}catch(e){alert('No se pudo guardar: puede faltar espacio de almacenamiento. Prueba con una foto más pequeña.');return false}}
+function abrirTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='chapas')pintarLista('Chapa','listaChapas');if(id==='posavasos')pintarLista('Posavasos','listaPosavasos');if(id==='etiquetas')pintarEtiquetas();if(id==='duplicados')pintarDuplicados();window.scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>abrirTab(b.dataset.tab));
+function prefijo(m){let n=(m||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(n.includes('ESTRELLAGALICIA'))return'EGA';if(n.includes('ESTRELLADAMM'))return'EDA';return n.slice(0,3).padEnd(3,'X')}
+function referencia(m,t,id){let p=prefijo(m),max=0;articulos.forEach(a=>{if(a.id!==id&&a.tipo===t&&a.marca===m&&a.referencia){let x=a.referencia.match(/-(\d+)$/);if(x)max=Math.max(max,+x[1])}});return p+'-'+String(max+1).padStart(4,'0')}
+function campos(){let p=$('tipo').value==='Posavasos';$('camposPosavasos').classList.toggle('hidden',!p);$('grupoReverso').classList.toggle('hidden',!p)}$('tipo').onchange=campos;
+function leer(f,comprimir){return new Promise(resolve=>{if(!f){resolve('');return}if(f.size>10*1024*1024){alert('La foto supera 10 MB. Elige otra.');resolve(null);return}let r=new FileReader();r.onload=()=>{if(!comprimir){resolve(r.result);return}let im=new Image();im.onload=()=>{let s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);resolve(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)})}
+async function fotoTipo(k){let cam=$('camara'+(k==='principal'?'':'Reverso')).files[0],gal=$('foto'+(k==='principal'?'':'Reverso')).files[0],d=await leer(cam||gal,!!cam);if(d===null||!d)return;if(k==='principal'){fotoPrincipal=d;$('previewPrincipal').innerHTML=`<img src="${d}">`}else{fotoReverso=d;$('previewReverso').innerHTML=`<img src="${d}">`}}
+['camara','foto'].forEach(id=>$(id).onchange=()=>fotoTipo('principal'));['camaraReverso','fotoReverso'].forEach(id=>$(id).onchange=()=>fotoTipo('reverso'));
+function limpiarFormulario(){$('formArticulo').reset();$('editId').value='';$('unidades').value=1;fotoPrincipal='';fotoReverso='';$('previewPrincipal').innerHTML='';$('previewReverso').innerHTML='';$('tituloFormulario').textContent='Añadir a la colección';campos()}
+$('formArticulo').onsubmit=e=>{e.preventDefault();let id=$('editId').value||String(Date.now()),old=articulos.find(a=>a.id===id),tipo=$('tipo').value,marca=$('marca').value.trim();let a={id,tipo,marca,variedad:$('variedad').value.trim(),pais:$('pais').value.trim(),unidades:Math.max(1,+$('unidades').value||1),estado:$('estado').value.trim(),referencia:old?.referencia||referencia(marca,tipo,id),foto:fotoPrincipal||old?.foto||'',fotoReverso:tipo==='Posavasos'?(fotoReverso||old?.fotoReverso||''):'',forma:$('forma').value,tamano:$('tamano').value,diametro:$('diametro').value,ancho:$('ancho').value,alto:$('alto').value,grosor:$('grosor').value,material:$('material').value};articulos=old?articulos.map(x=>x.id===id?a:x):[...articulos,a];if(guardar()){limpiarFormulario();estadisticas();abrirTab(tipo==='Chapa'?'chapas':'posavasos')}};
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pintarLista(t,id){let a=articulos.filter(x=>x.tipo===t);$(id).innerHTML=a.length?a.map(x=>`<article class="item"><div class="itemhead"><h3>${esc(x.marca)}${x.variedad?' · '+esc(x.variedad):''}</h3><span class="ref">${esc(x.referencia)}</span></div><div class="meta">${esc(x.pais)} · ${x.unidades} unidad(es)${x.estado?' · '+esc(x.estado):''}${t==='Posavasos'?'<br>'+['forma','tamano','diametro','ancho','alto','grosor','material'].filter(k=>x[k]).map(k=>esc(k)+': '+esc(x[k])).join(' · '):''}</div><div class="photos">${x.foto?`<img src="${x.foto}" onclick="ver(this.src)">`:''}${x.fotoReverso?`<img src="${x.fotoReverso}" onclick="ver(this.src)">`:''}</div><div class="actions"><button class="secondary" onclick="editar('${x.id}')">Editar</button><button class="secondary danger" onclick="borrar('${x.id}')">Borrar</button></div></article>`).join(''):'<div class="empty">Todavía no hay artículos.</div>'}
+function editar(id){let a=articulos.find(x=>x.id===id);abrirTab('anadir');$('editId').value=id;['tipo','marca','variedad','pais','unidades','estado','forma','tamano','diametro','ancho','alto','grosor','material'].forEach(k=>$(k).value=a[k]??'');fotoPrincipal=a.foto||'';fotoReverso=a.fotoReverso||'';$('previewPrincipal').innerHTML=fotoPrincipal?`<img src="${fotoPrincipal}">`:'';$('previewReverso').innerHTML=fotoReverso?`<img src="${fotoReverso}">`:'';$('tituloFormulario').textContent='Editar artículo';campos()}
+function borrar(id){if(confirm('¿Borrar este artículo?')){articulos=articulos.filter(x=>x.id!==id);guardar();estadisticas();abrirTab('chapas')}}
+async function fotoEtiq(){let cam=$('camaraEtiqueta').files[0],gal=$('fotoEtiqueta').files[0],d=await leer(cam||gal,!!cam);if(d!==null&&d){fotoEtiquetaData=d;$('previewEtiqueta').innerHTML=`<img src="${d}">`}}
+$('camaraEtiqueta').onchange=fotoEtiq;$('fotoEtiqueta').onchange=fotoEtiq;
+function limpiarEtiqueta(){$('formEtiqueta').reset();$('editEtiqueta').value='';fotoEtiquetaData='';$('previewEtiqueta').innerHTML=''}
+$('formEtiqueta').onsubmit=e=>{e.preventDefault();let id=$('editEtiqueta').value||String(Date.now()),old=etiquetas.find(x=>x.id===id),a={id,marca:$('marcaEtiqueta').value.trim(),variedad:$('variedadEtiqueta').value.trim(),foto:fotoEtiquetaData||old?.foto||''};etiquetas=old?etiquetas.map(x=>x.id===id?a:x):[...etiquetas,a];if(guardar()){limpiarEtiqueta();pintarEtiquetas();estadisticas()}}
+function pintarEtiquetas(){$('listaEtiquetas').innerHTML=etiquetas.length?etiquetas.map(x=>`<article class="item"><h3>${esc(x.marca)}${x.variedad?' · '+esc(x.variedad):''}</h3><div class="photos">${x.foto?`<img src="${x.foto}" onclick="ver(this.src)">`:''}</div><div class="actions"><button class="secondary" onclick="editarEtiqueta('${x.id}')">Editar</button><button class="secondary danger" onclick="borrarEtiqueta('${x.id}')">Borrar</button></div></article>`).join(''):'<div class="empty">Todavía no hay etiquetas.</div>'}
+function editarEtiqueta(id){let x=etiquetas.find(a=>a.id===id);$('editEtiqueta').value=id;$('marcaEtiqueta').value=x.marca;$('variedadEtiqueta').value=x.variedad||'';fotoEtiquetaData=x.foto||'';$('previewEtiqueta').innerHTML=fotoEtiquetaData?`<img src="${fotoEtiquetaData}">`:''}
+function borrarEtiqueta(id){if(confirm('¿Borrar etiqueta?')){etiquetas=etiquetas.filter(x=>x.id!==id);guardar();pintarEtiquetas();estadisticas()}}
+function pintarDuplicados(){let a=articulos.filter(x=>x.unidades>1);$('listaDuplicados').innerHTML=a.length?a.map(x=>`<div class="item">${esc(x.marca)} ${esc(x.variedad)} · ${x.unidades} unidades</div>`).join(''):'<div class="empty">Todavía no tienes duplicados.</div>'}
+function estadisticas(){$('totalArt').textContent=articulos.length+etiquetas.length;$('totalUni').textContent=articulos.reduce((n,x)=>n+(+x.unidades||1),0)+etiquetas.length;$('totalDup').textContent=articulos.filter(x=>x.unidades>1).length}
+function ver(s){$('visorImg').src=s;$('visor').classList.add('open')}function cerrarVisor(){$('visor').classList.remove('open')}
+cargar();campos();estadisticas();pintarEtiquetas();
+</script></body></html>
