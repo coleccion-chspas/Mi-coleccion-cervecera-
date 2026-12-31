@@ -66,9 +66,26 @@ function cargar(){try{let d=JSON.parse(localStorage.getItem(KEY)||'{}');articulo
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify({articulos,etiquetas}));return true}catch(e){alert('No se pudo guardar: puede faltar espacio de almacenamiento. Prueba con una foto más pequeña.');return false}}
 function descargarCopia(){let contenido=localStorage.getItem(KEY);if(!contenido){alert('No se han encontrado datos para guardar.');return}try{let datos=JSON.parse(contenido);let copia={app:'Mi Colección Cervecera',version:1,fecha:new Date().toISOString(),datos};let blob=new Blob([JSON.stringify(copia)],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='mi-coleccion-cervecera-copia-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);alert('Copia de seguridad preparada. Comprueba que se haya descargado el archivo.')}catch(e){alert('No se ha podido crear la copia de seguridad.')}}
 function restaurarCopia(){let f=$('archivoCopia').files[0];if(!f){alert('Primero elige un archivo de copia de seguridad.');return}if(!confirm('La restauración sustituirá la colección actual. ¿Quieres continuar?'))return;let lector=new FileReader();lector.onload=()=>{try{let copia=JSON.parse(lector.result);let datos=copia&&copia.datos?copia.datos:copia;if(!datos||typeof datos!=='object'||(!Array.isArray(datos.articulos)&&!Array.isArray(datos.etiquetas)&&!Array.isArray(datos))){throw new Error('Formato no válido')}localStorage.setItem(KEY,JSON.stringify(datos));alert('Copia restaurada. La aplicación se actualizará.');location.reload()}catch(e){alert('El archivo no parece una copia válida de Mi Colección Cervecera.')}};lector.onerror=()=>alert('No se ha podido leer el archivo.');lector.readAsText(f)}
-function mostrarNotificaciones(){alert('Notificaciones\\n\\nPor ahora no tienes notificaciones nuevas. Cuando incorporemos avisos de la colección, aparecerán aquí.');}
-function mostrarPerfil(){alert('Mi perfil\\n\\nMi Colección Cervecera\\nTus datos y fotografías se guardan en este dispositivo.\\n\\nPara gestionar la aplicación, abre Ajustes desde el menú lateral.');}
+function mostrarNotificaciones(){alert('Notificaciones\\n\\nNo tienes notificaciones nuevas.');}
+function mostrarPerfil(){alert('Mi perfil\\n\\nMi Colección Cervecera\\nTus datos y fotografías se guardan en este dispositivo.\\n\\nPuedes gestionar la aplicación desde Ajustes, en el menú lateral.');}
 function abrirTab(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));if(id==='buscar'){prepararFiltros();filtrarColeccion()}if(id==='chapas')pintarLista('Chapa','listaChapas');if(id==='posavasos')pintarLista('Posavasos','listaPosavasos');if(id==='etiquetas')pintarEtiquetas();if(id==='duplicados')pintarDuplicados();if(id==='inicio')pintarEstadisticas();window.scrollTo(0,0)}
+
+// Control del botón Atrás de Android/Samsung.
+(function(){
+  try {
+    history.replaceState({mccBackGuard:true}, '', location.href);
+    history.pushState({mccBackGuard:true}, '', location.href);
+    window.addEventListener('popstate', function(){
+      var actual = document.querySelector('.page.active');
+      if (actual && actual.id !== 'inicio') {
+        abrirTab('inicio');
+        toggleDrawer(false);
+      }
+      history.pushState({mccBackGuard:true}, '', location.href);
+    });
+  } catch(e) {}
+})();
+
 document.querySelectorAll('#sideNav button[data-tab]').forEach(b=>b.onclick=()=>{abrirTab(b.dataset.tab);toggleDrawer(false)});
 function prefijo(m){let n=(m||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z]/g,'');if(n.includes('ESTRELLAGALICIA'))return'EGA';if(n.includes('ESTRELLADAMM'))return'EDA';return n.slice(0,3).padEnd(3,'X')}
 function referencia(m,t,id){let p=prefijo(m),max=0;articulos.forEach(a=>{if(a.id!==id&&a.tipo===t&&a.marca===m&&a.referencia){let x=a.referencia.match(/-(\d+)$/);if(x)max=Math.max(max,+x[1])}});return p+'-'+String(max+1).padStart(4,'0')}
