@@ -62,7 +62,7 @@
 <section id="paises" class="page">
   <h2>Mi colección por países</h2>
   <p class="meta">Selecciona un país para ver directamente todas las piezas que tienes registradas.</p>
-  <div id="listaPaises"></div>
+  <div id="listaPaises"></div><div id="piezasPaisSeleccionado"></div>
 </section>
 </main></div></div><footer>Mi colección cervecera · Tus recuerdos, bien organizados 🍻</footer><div id="visor" onclick="cerrarVisor()"><button>×</button><img id="visorImg"></div>
 <script>
@@ -228,7 +228,19 @@ function filtroFavoritas(){
  let favoritas=[...articulos.map(x=>({...x,clase:'articulo'})),...etiquetas.map(x=>({...x,tipo:'Etiqueta',clase:'etiqueta'}))].filter(x=>x.favorita===true||x.favorito===true||x.esFavorita===true);
  pintarResultadosFiltrados(favoritas);
 }
+function verPiezasPais(pais){
+ const normalizar=v=>(v||'').trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('es');
+ const piezas=[
+  ...articulos.map(x=>({...x,tipo:x.tipo||'Chapa'})),
+  ...etiquetas.map(x=>({...x,tipo:'Etiqueta'}))
+ ].filter(x=>normalizar(x.pais)===normalizar(pais));
+ const destino=$('piezasPaisSeleccionado');
+ destino.innerHTML=`<h3 style="margin:22px 0 12px">Piezas de ${esc(pais)} (${piezas.length})</h3>`+
+  (piezas.length?piezas.map(x=>`<article class="item"><h3>${esc(x.marca||'Sin marca')}${x.variedad?' · '+esc(x.variedad):''}</h3><div class="meta">${esc(x.tipo)} · ${esc(x.pais||'')}</div>${x.foto?`<div class="photos"><img src="${x.foto}" onclick="ver(this.src)"></div>`:''}${x.referencia?`<div class="meta">Referencia: ${esc(x.referencia)}</div>`:''}</article>`).join(''):'<div class="empty">No hay piezas registradas de este país.</div>');
+ destino.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function pintarPaises(){
+ $('piezasPaisSeleccionado').innerHTML='';
  const mapa={};
  [...articulos,...etiquetas].forEach(x=>{
   const pais=(x.pais||'').trim();
@@ -240,7 +252,7 @@ function pintarPaises(){
   mapa[pais].total++;
  });
  const paises=Object.entries(mapa).sort((a,b)=>a[0].localeCompare(b[0],'es'));
- $('listaPaises').innerHTML=paises.length?paises.map(([pais,d])=>`<button class="country-toggle" type="button" onclick="filtroPaisRapido(${JSON.stringify(pais)})"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>🌍 ${esc(pais)}</span><strong>${d.total} piezas →</strong></div><div style="font-size:12px;font-weight:400;margin-top:7px;color:#607879">Chapas: ${d.chapas} · Posavasos: ${d.posavasos} · Etiquetas: ${d.etiquetas}</div></button>`).join(''):'<div class="empty">Todavía no hay países registrados.</div>';
+ $('listaPaises').innerHTML=paises.length?paises.map(([pais,d])=>`<button class="country-toggle" type="button" onclick="verPiezasPais(${JSON.stringify(pais)})"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span>🌍 ${esc(pais)}</span><strong>${d.total} piezas →</strong></div><div style="font-size:12px;font-weight:400;margin-top:7px;color:#607879">Chapas: ${d.chapas} · Posavasos: ${d.posavasos} · Etiquetas: ${d.etiquetas}</div></button>`).join(''):'<div class="empty">Todavía no hay países registrados.</div>';
 }
 function pintarDashboard(){let d=datosEstadisticos();$('dashPieces').textContent=d.total.toLocaleString('es');$('dashBrands').textContent=d.marcas.toLocaleString('es');$('dashCountries').textContent=d.paises.toLocaleString('es');$('dashFavs').textContent='—';$('donutTotal').innerHTML=d.total.toLocaleString('es')+'<br><small>Total</small>';let vals=[d.chapas,d.posavasos,d.etiquetas],sum=vals.reduce((a,b)=>a+b,0)||1,a=vals[0]/sum*100,b=vals[1]/sum*100;$('donut').style.background=`conic-gradient(#d69612 0 ${a}%,#5a9343 ${a}% ${a+b}%,#6253a4 ${a+b}% 100%)`;$('typeLegend').innerHTML=`<div>🟠 Chapas · ${d.chapas}</div><div>🟢 Posavasos · ${d.posavasos}</div><div>🟣 Etiquetas · ${d.etiquetas}</div>`;let countries={};[...articulos,...etiquetas].forEach(x=>{let p=(x.pais||'').trim();if(p)countries[p]=(countries[p]||0)+1});let ranked=Object.entries(countries).sort((a,b)=>b[1]-a[1]).slice(0,5);$('countryRanking').innerHTML=ranked.length?ranked.map(([p,n],i)=>`<div class="country-row"><span>${i+1}　${esc(p)}</span><b>${n.toLocaleString('es')}</b></div>`).join(''):'<p class="empty">Añade piezas para ver países.</p>';let recent=[...articulos.map(x=>({...x,kind:x.tipo})),...etiquetas.map(x=>({...x,kind:'Etiqueta'}))].slice(-4).reverse();$('recentItems').innerHTML=recent.length?recent.map(x=>`<div class="recent-entry">${x.foto?`<img src="${x.foto}">`:'<div class="activity-dot">◉</div>'}<div><b>${esc(x.marca)}${x.variedad?' · '+esc(x.variedad):''}</b><small>${esc(x.kind)}${x.pais?' · '+esc(x.pais):''}</small></div></div>`).join(''):'<p class="empty">Todavía no hay piezas.</p>'}
 const _estadisticasOriginal=estadisticas;estadisticas=function(){_estadisticasOriginal();pintarDashboard()};
